@@ -7,13 +7,12 @@ Below versions of Jenkins are available in respective distributions at the time 
  ```
   sudo wget -q -O - https://pkg.jenkins.io/debian/jenkins-ci.org.key | apt-key add -
   sudo sh -c 'echo deb http://pkg.jenkins.io/debian-stable binary/ > /etc/apt/sources.list.d/jenkins.list'
-  sudo apt-get update 
-  sudo apt-get install -y make automake autoconf ant openjdk-8-jdk git libtool autogen
+  sudo apt-get update && sudo  apt-get install -y make autoconf ant openjdk-8-jdk git libtool autogen
   sudo apt-get install -y jenkins 
 
 ```
 
-The instructions provided below specify the steps to build Jenkins version 2.60.1 on IBM z Systems for
+The instructions provided below specify the steps to build Jenkins version 2.60.1 on Linux on IBM Z for
 * RHEL (6.9, 7.1, 7.2, 7.3)
 * SLES (11 SP4, 12, 12 SP1, 12 SP2)
 
@@ -196,36 +195,35 @@ Build the source
 
 #### 3) Build JNA from source and copy jna.jar
 
+   ```
+     cd /<source_root>/
+     git clone https://github.com/java-native-access/jna.git
+     cd jna
+     ant native       #Java should be installed and JAVA_HOME should be set properly
+     ant jar          #to execute these steps
+
+   ```
+
 *	UBUNTU (16.04, 16.10, 17.04)
+ 
+   ```
+     sudo rm -rf /var/cache/jenkins/war/WEB-INF/lib/jna-4.2.1.jar
+     sudo cp /<source_root>/jna/build/jna.jar /var/cache/jenkins/war/WEB-INF/lib/jna-4.2.1.jar
+   
+   ```
+*    RHEL (6.9, 7.1, 7.2, 7.3), SLES (11 SP4, 12, 12 SP1, 12 SP2)
 
- ```
-  export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-s390x
-  export PATH=$JAVA_HOME/bin:$PATH
-  git clone https://github.com/java-native-access/jna.git
-  cd jna
-  ant native 
-  ant jar
-  sudo rm -rf rm  /var/cache/jenkins/war/WEB-INF/lib/jna-4.2.1.jar
-  sudo cp <source_root>/jna/build/jna.jar /var/cache/jenkins/war/WEB-INF/lib/jna/jna-4.2.1.jar
-  
-```
-*   RHEL (6.9, 7.1, 7.2, 7.3), SLES (11 SP4, 12, 12 SP1, 12 SP2)
-
-```
-cd <source_root>
-git clone https://github.com/java-native-access/jna.git
-cd jna
-ant native 
-ant jar
-cd <source_root>/jenkins/war/target
-mkdir -p temp
-sudo cp jenkins.war temp/
-cd temp
-jar xf jenkins.war
-sudo cp <source_root>/jna/build/jna.jar <source_root>/jenkins/war/target/temp/WEB-INF/lib/jna-4.2.1.jar
-jar uf jenkins.war WEB-INF/lib/jna-4.2.1.jar
-cp jenkins.war <source_root>/jenkins/war/target/
-```
+   ```
+     cd /<source_root>/jenkins/war/target
+     mkdir -p temp
+     sudo cp jenkins.war temp/
+     cd temp && sudo mkdir -p WEB-INF/lib
+     cd WEB-INF/lib && sudo cp /<source_root>/jna/build/jna.jar .
+     sudo mv jna.jar jna-4.2.1.jar 
+     cd ../..
+     jar -uf jenkins.war WEB-INF/lib/jna-4.2.1.jar
+     sudo cp jenkins.war /<source_root>/jenkins/war/target/
+   ```
 		   
 ### References:
 https://github.com/jenkinsci/jenkins.git
