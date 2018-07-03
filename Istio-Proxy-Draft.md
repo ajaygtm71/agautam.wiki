@@ -223,7 +223,7 @@ _**General Notes:**_
 	 def _com_google_protobuf():
 		 _repository_impl("com_google_protobuf")	
     ``` 
-#### 1.5) Download source code of BoringSSL
+#### 1.3) Download source code of BoringSSL
 ```bash
     cd /<source_root>/
     git clone https://github.com/google/boringssl
@@ -256,7 +256,7 @@ _**General Notes:**_
 	 // Note BoringSSL only supports standard 32-bit and 64-bit two's-complement,
 	 // little-endian architectures. Functions will not produce the correct answer	
     ```	
-#### 1.5) Download source code of Abseil-cpp
+#### 1.4) Download source code of Abseil-cpp
 ```bash
     cd /<source_root>/
     git clone https://github.com/abseil/abseil-cpp com_google_absl
