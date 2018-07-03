@@ -343,14 +343,38 @@ _**General Notes:**_
 	 load("@envoy//bazel:repositories.bzl", "envoy_dependencies")
 
     ```
-
-
 	
 #### 1.6) Build Istio Proxy
 ```bash
 cd /<source_root>/proxy
 make build
 ```
+_**Note:** Build will fail with protobuf related error. Edit file `/home/test/.cache/bazel/_bazel_test/9117dbd5b48ef627a7c5d4e641cfcb72/external/com_google_protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and rerun the build_  
+ 
+```diff
+    @@ -146,6 +146,13 @@
+       return __atomic_load_n(ptr, __ATOMIC_RELAXED);
+     }    
+
+    +inline Atomic64 Release_CompareAndSwap(volatile Atomic64* ptr,
+    +                                       Atomic64 old_value,
+    +                                       Atomic64 new_value) {
+    +  __atomic_compare_exchange_n(ptr, &old_value, new_value, false,
+    +                              __ATOMIC_RELEASE, __ATOMIC_ACQUIRE);
+    +  return old_value;
+    +}
+     #endif // defined(__LP64__)
+
+     }  // namespace internal  
+```
+
+_**Note:** Build will fail with `fatal error: luajit-2.0/lua.hpp: No such file or directory`. Follow below steps to resolve it:_  
+
+   ```  
+	sudo cp -r /home/test/.cache/bazel/_bazel_test/9117dbd5b48ef627a7c5d4e641cfcb72/external/envoy_deps_cache_2c744dffd279d7e9e0910ce594eb4f4f/thirdparty_build/include/luajit-2.1 /usr/local/include/
+	export PATH=$PATH:/usr/local/include/luajit-2.1
+	 
+   ```	
 _**Note:** Build might fail with following error. Rerun the build without doing make clean._  
 ```bash
 DEBUG: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:20:5: Fetching external dependencies...
