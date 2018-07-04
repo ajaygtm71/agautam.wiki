@@ -340,11 +340,27 @@ _**General Notes:**_
     ```
 	
 #### 1.6) Build Istio Proxy
+
+By default proxy binary is built in DEBUG mode, to build in RELEASE mode, edit file `/<source_root>/proxy/Makefile` as:
+
+```diff
+	@@ -24,7 +24,7 @@
+	 TAG ?=
+
+	 build:
+	-       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...
+	+       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...
+
+	 # Build only envoy - fast
+	 build_envoy:	
+```
+
 ```bash
 cd /<source_root>/proxy
 make build
 ```
-_**Note:** Build will fail with protobuf related error. Edit file `/home/test/.cache/bazel/_bazel_test/9117dbd5b48ef627a7c5d4e641cfcb72/external/com_google_protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and rerun the build_  
+
+_**Note:** Build will fail with protobuf related error. Edit files  `/home/test/.cache/bazel/_bazel_test/9117dbd5b48ef627a7c5d4e641cfcb72/external/com_google_protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and `/home/test/.cache/bazel/_bazel_test/9117dbd5b48ef627a7c5d4e641cfcb72/external/com_google_protobuf_cc/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and rerun the build_  
  
 ```diff
     @@ -146,6 +146,13 @@
@@ -362,14 +378,7 @@ _**Note:** Build will fail with protobuf related error. Edit file `/home/test/.c
 
      }  // namespace internal  
 ```
-
-_**Note:** Build will fail with `fatal error: luajit-2.0/lua.hpp: No such file or directory`. Follow below steps to resolve it:_  
-
-   ```  
-	sudo cp -r /home/test/.cache/bazel/_bazel_test/9117dbd5b48ef627a7c5d4e641cfcb72/external/envoy_deps_cache_2c744dffd279d7e9e0910ce594eb4f4f/thirdparty_build/include/luajit-2.1 /usr/local/include/
-	export PATH=$PATH:/usr/local/include/luajit-2.1
-	 
-   ```	
+	
 _**Note:** Build might fail with following error. Rerun the build without doing make clean._  
 ```bash
 DEBUG: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:20:5: Fetching external dependencies...
