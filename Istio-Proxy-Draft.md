@@ -138,8 +138,71 @@ _**General Notes:**_
     ```	
 * Edit file `/<source_root>/envoy/source/extensions/filters/common/lua/lua.h`:
     ```diff
-    - #include "luajit-2.0/lua.hpp"
-    + #include "luajit-2.1/lua.hpp"
+    @@ -11,7 +11,7 @@
+     #include "common/common/c_smart_ptr.h"
+     #include "common/common/logger.h"
+
+    -#include "luajit-2.0/lua.hpp"
+    +#include "luajit-2.1/lua.hpp"
+
+     namespace Envoy {
+     namespace Extensions {
+    ```
+* Edit file `/<source_root>/envoy/ci/prebuilt/BUILD`
+    ```diff
+    @@ -32,7 +32,7 @@ cc_library(
+         cc_library(
+         name = "luajit",
+         srcs = ["thirdparty_build/lib/libluajit-5.1.a"],
+    -    hdrs = glob(["thirdparty_build/include/luajit-2.0/*"]),
+    +    hdrs = glob(["thirdparty_build/include/luajit-2.1/*"]),
+         includes = ["thirdparty_build/include"],
+         # TODO(mattklein123): We should strip luajit-2.0 here for consumers. However, if we do that
+         # the headers get included using -I vs. -isystem which then causes old-style-cast warnings.
+    ```
+* Edit file `/<source_root>/envoy/source/common/common/compiler_requirements.h` (Only for SLES12-SP3)
+    ```diff
+    @@ -9,12 +9,12 @@ namespace Envoy {
+     // See:
+     //   https://gcc.gnu.org/onlinedocs/libstdc++/manual/using_dual_abi.html
+     //   https://bugzilla.redhat.com/show_bug.cgi?id=1546704
+    -#if defined(_GLIBCXX_USE_CXX11_ABI) && _GLIBCXX_USE_CXX11_ABI != 1 &&                              \
+    +/*#if defined(_GLIBCXX_USE_CXX11_ABI) && _GLIBCXX_USE_CXX11_ABI != 1 &&                              \
+         !defined(ENVOY_IGNORE_GLIBCXX_USE_CXX11_ABI_ERROR)
+     #error "Your toolchain has set _GLIBCXX_USE_CXX11_ABI to a value that uses a std::string "         \
+       "implementation that is not thread-safe. This may cause rare and difficult-to-debug errors "     \
+       "if std::string is passed between threads in any way. If you accept this risk, you may define "  \
+       "ENVOY_IGNORE_GLIBCXX_USE_CXX11_ABI_ERROR=1 in your build."
+    -#endif
+    +#endif*/
+
+     } // Envoy
+    ```
+* Edit file `/<source_root>/envoy/source/common/network/utility.cc`
+    ```diff
+    @@ -351,16 +351,16 @@ bool Utility::portInRangeList(const Address::Instance& address, const std::list<
+
+     absl::uint128 Utility::Ip6ntohl(const absl::uint128& address) {
+       // TODO(ccaraman): Support Ip6ntohl for big-endian.
+    -  static_assert(ABSL_IS_LITTLE_ENDIAN,
+    -                "Machines using big-endian byte order is not supported for IPv6.");
+    -  return flipOrder(address);
+    +  //static_assert(ABSL_IS_LITTLE_ENDIAN,
+    +  //              "Machines using big-endian byte order is not supported for IPv6.");
+    +  return address;
+     }
+
+     absl::uint128 Utility::Ip6htonl(const absl::uint128& address) {
+       // TODO(ccaraman): Support Ip6ntohl for big-endian.
+    -  static_assert(ABSL_IS_LITTLE_ENDIAN,
+    -                "Machines using big-endian byte order is not supported for IPv6.");
+    -  return flipOrder(address);
+    +  //static_assert(ABSL_IS_LITTLE_ENDIAN,
+    +               // "Machines using big-endian byte order is not supported for IPv6.");
+    +  return address;
+     }
+
+     absl::uint128 Utility::flipOrder(const absl::uint128& input) {
     ```
 * Edit file `/<source_root>/envoy/source/exe/signal_action.cc`:
 
@@ -155,74 +218,6 @@ _**General Notes:**_
 	 // x86 Classic: reinterpret_cast<void*>(ucontext->uc_mcontext.gregs[REG_EIP]);
 
     ```
-* Edit file `/<source_root>/envoy/bazel/repositories.bzl`:
-
-    ```diff    	
-	@@ -223,8 +223,8 @@
-		 # The long repo names (`com_github_fmtlib_fmt` instead of `fmtlib`) are
-		 # semi-standard in the Bazel community, intended to avoid both duplicate
-		 # dependencies and name conflicts.
-	-    _boringssl()
-	-    _com_google_absl()
-	+    #_boringssl()
-	+    #_com_google_absl()
-		 _com_github_bombela_backward()
-		 _com_github_circonus_labs_libcircllhist()
-		 _com_github_cyan4973_xxhash()
-	@@ -249,12 +249,12 @@
-		 _go_deps(skip_targets)
-		 _envoy_api_deps()
-
-	-def _boringssl():
-	-    _repository_impl("boringssl")
-	-    native.bind(
-	-        name = "ssl",
-	-        actual = "@boringssl//:ssl",
-	-    )
-	+#def _boringssl():
-	+#    _repository_impl("boringssl")
-	+#    native.bind(
-	+#        name = "ssl",
-	+#        actual = "@boringssl//:ssl",
-	+#    )
-
-	 def _com_github_bombela_backward():
-		 _repository_impl(
-	@@ -385,32 +385,32 @@
-	 # the direct Bazel path at all sites.  This will make it easier to
-	 # pull in more bits of abseil as needed, and is now the preferred
-	 # method for pure Bazel deps.
-	-def _com_google_absl():
-	-    _repository_impl("com_google_absl")
-	-    native.bind(
-	-        name = "abseil_base",
-	-        actual = "@com_google_absl//absl/base:base",
-	-    )
-	-    native.bind(
-	-        name = "abseil_strings",
-	-        actual = "@com_google_absl//absl/strings:strings",
-	-    )
-	-    native.bind(
-	-        name = "abseil_int128",
-	-        actual = "@com_google_absl//absl/numeric:int128",
-	-    )
-	-    native.bind(
-	-        name = "abseil_optional",
-	-        actual = "@com_google_absl//absl/types:optional",
-	-    )
-	-    native.bind(
-	-        name = "abseil_synchronization",
-	-        actual = "@com_google_absl//absl/synchronization:synchronization",
-	-    )
-	-    native.bind(
-	-        name = "abseil_symbolize",
-	-        actual = "@com_google_absl//absl/debugging:symbolize",
-	-    )
-	
-
-	 def _com_google_protobuf():
-		 _repository_impl("com_google_protobuf")	
-    ``` 
 #### 1.3) Download source code of BoringSSL
 ```bash
     cd /<source_root>/
