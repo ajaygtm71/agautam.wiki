@@ -99,67 +99,11 @@ _**General Notes:**_
 
 ```bash
     cd /<source_root>/
-    wget https://github.com/envoyproxy/envoy/archive/6d3d5d72986c2131a40268467c3ddcc57ef7bbc7.zip
-    unzip 6d3d5d72986c2131a40268467c3ddcc57ef7bbc7.zip
-    mv envoy-6d3d5d72986c2131a40268467c3ddcc57ef7bbc7/ envoy    
+    git clone https://github.com/linux-on-ibm-z/envoy.git
+    cd envoy
+    git checkout envoy-s390x  
 ```
 	
-* Edit file `/<source_root>/envoy/ci/build_container/build_recipes/benchmark.sh`:
-	
-    ```diff 
-	@@ -4,7 +4,7 @@
-	 export COMMIT="e1c3a83b8197cf02e794f61228461c27d4e78cfb"  # benchmark @ Jan 11, 2018
-
-	 git clone https://github.com/google/benchmark.git
-	-(cd benchmark; git reset --hard "$COMMIT")
-	+(cd benchmark; git checkout v1.4.0")
-	 mkdir build
-         cd build
-    ```
-* Edit file `/<source_root>/envoy/ci/build_container/build_recipes/luajit.sh`:
-	
-    ```diff 
-    @@ -2,11 +2,9 @@
-
-    set -e
-
-    -VERSION=2.0.5
-    -
-    -wget -O LuaJIT-"$VERSION".tar.gz https://github.com/LuaJIT/LuaJIT/archive/v"$VERSION".tar.gz
-    -tar xf LuaJIT-"$VERSION".tar.gz
-    -cd LuaJIT-"$VERSION"
-    +git clone https://github.com/linux-on-ibm-z/LuaJIT.git
-    +cd LuaJIT
-    +git checkout v2.1
-    
-    # Fixup Makefile with things that cannot be set via env var.
-    cat > ../luajit_make.diff << EOF
-
-    ```	
-* Edit file `/<source_root>/envoy/source/extensions/filters/common/lua/lua.h`:
-    ```diff
-    @@ -11,7 +11,7 @@
-     #include "common/common/c_smart_ptr.h"
-     #include "common/common/logger.h"
-
-    -#include "luajit-2.0/lua.hpp"
-    +#include "luajit-2.1/lua.hpp"
-
-     namespace Envoy {
-     namespace Extensions {
-    ```
-* Edit file `/<source_root>/envoy/ci/prebuilt/BUILD`
-    ```diff
-    @@ -32,7 +32,7 @@ cc_library(
-         cc_library(
-         name = "luajit",
-         srcs = ["thirdparty_build/lib/libluajit-5.1.a"],
-    -    hdrs = glob(["thirdparty_build/include/luajit-2.0/*"]),
-    +    hdrs = glob(["thirdparty_build/include/luajit-2.1/*"]),
-         includes = ["thirdparty_build/include"],
-         # TODO(mattklein123): We should strip luajit-2.0 here for consumers. However, if we do that
-         # the headers get included using -I vs. -isystem which then causes old-style-cast warnings.
-    ```
 * Edit file `/<source_root>/envoy/source/common/common/compiler_requirements.h` (Only for SLES12-SP3)
     ```diff
     @@ -9,12 +9,12 @@ namespace Envoy {
@@ -178,46 +122,7 @@ _**General Notes:**_
 
      } // Envoy
     ```
-* Edit file `/<source_root>/envoy/source/common/network/utility.cc`
-    ```diff
-    @@ -351,16 +351,16 @@ bool Utility::portInRangeList(const Address::Instance& address, const std::list<
 
-     absl::uint128 Utility::Ip6ntohl(const absl::uint128& address) {
-       // TODO(ccaraman): Support Ip6ntohl for big-endian.
-    -  static_assert(ABSL_IS_LITTLE_ENDIAN,
-    -                "Machines using big-endian byte order is not supported for IPv6.");
-    -  return flipOrder(address);
-    +  //static_assert(ABSL_IS_LITTLE_ENDIAN,
-    +  //              "Machines using big-endian byte order is not supported for IPv6.");
-    +  return address;
-     }
-
-     absl::uint128 Utility::Ip6htonl(const absl::uint128& address) {
-       // TODO(ccaraman): Support Ip6ntohl for big-endian.
-    -  static_assert(ABSL_IS_LITTLE_ENDIAN,
-    -                "Machines using big-endian byte order is not supported for IPv6.");
-    -  return flipOrder(address);
-    +  //static_assert(ABSL_IS_LITTLE_ENDIAN,
-    +               // "Machines using big-endian byte order is not supported for IPv6.");
-    +  return address;
-     }
-
-     absl::uint128 Utility::flipOrder(const absl::uint128& input) {
-    ```
-* Edit file `/<source_root>/envoy/source/exe/signal_action.cc`:
-
-    ```diff    	
-	@@ -18,6 +18,8 @@ void SignalAction::sigHandler(int sig, siginfo_t* info, void* context) {
-		 error_pc = reinterpret_cast<void*>(ucontext->uc_mcontext.gregs[REG_RIP]);
-	 #elif defined(__APPLE__) && defined(__x86_64__)
-		 error_pc = reinterpret_cast<void*>(ucontext->uc_mcontext->__ss.__rip);
-	+#elif defined(__s390x__)
-	+    error_pc =  reinterpret_cast<void*>(ucontext->uc_mcontext.psw.addr);
-	 #else
-	 #warning "Please enable and test PC retrieval code for your arch in signal_action.cc"
-	 // x86 Classic: reinterpret_cast<void*>(ucontext->uc_mcontext.gregs[REG_EIP]);
-
-    ```
 #### 1.3) Download source code of BoringSSL
 ```bash
     cd /<source_root>/
@@ -332,7 +237,7 @@ _**General Notes:**_
 	-    url = "https://github.com/envoyproxy/envoy/archive/" + ENVOY_SHA + ".zip",
 	+local_repository(
 	+  name = "envoy",
-	+  path = "/scratch/ecos0027/ajay/envoy1.x",
+	+  path = "/<source_root>/envoy",
 	 )
 
 	 load("@envoy//bazel:repositories.bzl", "envoy_dependencies")
