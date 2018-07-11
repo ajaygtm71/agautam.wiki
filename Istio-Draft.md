@@ -1,7 +1,7 @@
  # Building Istio
 
 The instructions provided below specify the steps to build [Istio](https://github.com/istio/istio) version 1.0.0-snapshot.0 on Linux on IBM Z for following distributions:
-* RHEL (7.3, 7.4)
+* RHEL (7.3, 7.4, 7.5)
 * SLES (12 SP3)
 * Ubuntu (16.04, 18.04)
 
@@ -15,14 +15,14 @@ The instructions provided below specify the steps to build [Istio](https://githu
 
 ## Step 1: Install the dependencies
 
-* RHEL (7.3, 7.4)
+* RHEL (7.3, 7.4, 7.5)
   ```bash
    sudo yum install -y wget tar make flex zip unzip git vim gcc gcc-c++ libstdc++-* binutils-devel bzip2 which java-1.8.0-openjdk-1.8.0.151-5.b12.el7_4 java-1.8.0-openjdk-devel-1.8.0.151-5.b12.el7_4 automake autoconf libtool zlib  pkgconfig zlib-devel curl bison glibc* python-setuptools python-setuptools-devel python-devel swig numpy libcurl-devel scipy
    sudo easy_install pip
    sudo pip install wheel mock
   ```
   
-* SLES (12 SP2, 12 SP3)
+* SLES (12 SP3)
   ```bash
    sudo zypper install -y wget tar make flex zip unzip git vim gcc gcc-c++ binutils-devel bzip2 glibc-devel glibc* makeinfo zlib-devel curl which java-1_8_0-openjdk-devel automake autoconf libtool zlib  pkg-config python-setuptools python-devel swig libcurl-devel python-numpy-devel 
    sudo easy_install pip
