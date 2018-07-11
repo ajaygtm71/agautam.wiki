@@ -19,7 +19,7 @@ _**General Notes:**_
 	sudo yum install -y git java-1.8.0-openjdk-1.8.0.151-5.b12.el7_4 java-1.8.0-openjdk-devel-1.8.0.151-5.b12.el7_4 zip gcc-c++ unzip python libtool automake cmake golang curl wget gcc vim patch binutils-devel bzip2 make
 	```
 
-	* Build GCC  6.3.0:  
+	* Build GCC 6.3.0:  
 
 		```bash
 		cd /<source_root>/
@@ -41,6 +41,16 @@ _**General Notes:**_
 		export LD_LIBRARY_PATH='/opt/gcc/$LIB'
 		```	
 
+	* Build Cmake 3.7.2:
+		```bash
+		cd /<source_root>
+		wget https://cmake.org/files/v3.7/cmake-3.7.2.tar.gz
+		tar xzf cmake-3.7.2.tar.gz
+		cd cmake-3.7.2
+		./configure --prefix=/usr/local
+		make && sudo make install
+		```
+	
 * SLES (12 SP3)
    
 	```
