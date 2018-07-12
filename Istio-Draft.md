@@ -96,7 +96,7 @@ The instructions provided below specify the steps to build [Istio](https://githu
 		 rm -rf usr
 		 popd
   ```  
-#### 2.4)  Edit file `$GOPATH/src/istio.io/istiobin/init_helm.sh` to refer to local Helm binary: 
+#### 2.4)  Edit file `$GOPATH/src/istio.io/istio/bin/init_helm.sh` to refer to local Helm binary: 
 
   ```diff
 	@@ -68,8 +68,9 @@ if [ ! -f ${ISTIO_OUT}/helm ] ; then
@@ -117,24 +117,8 @@ The instructions provided below specify the steps to build [Istio](https://githu
 #### 2.5) Build Istio
 
   ```bash
-  cd /<source_root>/istio
-  mkdir ~/.kube 
-  cp /<source_root>/istio/.circleci/config ~/.kube/config 
-  ln -s ~/.kube/config <source_root>/istio/pilot/platform/kube/config  
+  cd $GOPATH/src/istio.io/istio
   make build
-  export PATH=$PATH:/<source_root>/istio/bazel-out/s390x-fastbuild/bin/pilot/cmd/istioctl/linux_s390x_stripped/
-  ```
-**Note:** While building Istio, if the build fails with an error `java.lang.OutOfMemoryError: Java heap space`, add below options in `/<source_root>/istio/Makefile`:_  
-
-  ```diff
-  build:
-  -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...
-  +       @bazel $(BAZEL_STARTUP_ARGS) --host_jvm_args="-Xms512m" --host_jvm_args="-Xmx2g"  build $(BAZEL_BUILD_ARGS) //...
-  ```  	
-
-_**Note:** RHEL only : While building Istio, if build fails with an error `/lib64/libstdc++.so.6: version GLIBCXX_3.4.21' not found`, resolve it by creating below mentioned softlink:_
-  ```bash
-  sudo ln -sf /opt/gcc/lib64/libstdc++.so.6.0.22 /lib64/libstdc++.so.6
   ```
    
 ## Step 3: Run the test cases (optional)
@@ -147,7 +131,7 @@ _**Note:** RHEL only : While building Istio, if build fails with an error `/lib6
 
 #### 3.1) Run the test cases
   ```bash
-  cd /<source_root>/istio
+  cd $GOPATH/src/istio.io/istio
   make test
   ```
 
