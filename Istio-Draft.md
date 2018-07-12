@@ -12,6 +12,7 @@ The instructions provided below specify the steps to build [Istio](https://githu
 ### Prerequisites:
 * Go ( Only for RHEL and SLES ) -- Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go)
 * Istio Proxy  -- Instructions for building Istio Proxy can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Istio-Proxy)
+* Helm -- Instructions for building Helm can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Helm)
 
 ## Step 1: Install the dependencies
 
@@ -51,54 +52,69 @@ The instructions provided below specify the steps to build [Istio](https://githu
 #### 2.1)  Download Istio
   ```bash
   cd /<source_root>/
+  export GOPATH=`pwd` && export PATH=$PATH:$GOPATH/bin
+  mkdir -p $GOPATH/src/istio.io && cd $GOPATH/src/istio.io
   git clone https://github.com/istio/istio.git
   cd istio
   git checkout 1.0.0-snapshot.0
   ```
-#### 2.2)  Edit `/<source_root>/istio/WORKSPACE` file to download rules_go version `0.8.0` and pull `protobuf code with Release_CompareAndSwap for 64-bit Variant`
-
-``` diff
-@@ -7,8 +7,16 @@ load("//:check_bazel_version.bzl", "check_version")
- check_version()
-
-+    git_repository(
-+    name = "com_google_protobuf",
-+    commit = "642e1ac635f2563b4a14c255374f02645ae85dac",  
-+    remote = "https://github.com/google/protobuf.git",
-+)
-+
-+
- git_repository(
-     name = "io_bazel_rules_go",
--    commit = "9cf23e2aab101f86e4f51d8c5e0f14c012c2161c",  # Oct 12, 2017 (Add `build_external` option to `go_repository`)
-+    tag = '0.8.0',
-     remote = "https://github.com/bazelbuild/rules_go.git",
- )
 
 ```  
-#### 2.3)  Edit `/<source_root>/istio/pilot/proxy/envoy/BUILD` file to refer to a local Envoy binary from a tar file
+#### 2.3)  Edit `$GOPATH/src/istio.io/istio/bin/init.sh` file to refer to local Envoy binaries:
 
-  * Copy the Envoy binary built as a part of [Istio Proxy](https://github.com/linux-on-ibm-z/docs/wiki/Building-Istio-Proxy) recipe in a local folder.
+  ```diff
+	@@ -120,25 +120,27 @@ if [ ! -f "$ISTIO_ENVOY_DEBUG_PATH" ] || [ ! -f "$ISTIO_ENVOY_RELEASE_PATH" ] ;
+		 rm -f ${ISTIO_OUT}/envoy ${ROOT}/pilot/pkg/proxy/envoy/envoy ${ISTIO_BIN}/envoy
 
-  ```bash
-  cd /<source_root>/
-  mkdir -p usr/local/bin/
-  cp <envoy_binary_path>/envoy usr/local/bin/ 
-  sudo tar -czvf /home/envoy_binary.tar.gz usr/local/bin/
+		 # Download debug envoy binary.
+	-    mkdir -p $ISTIO_ENVOY_DEBUG_DIR
+	+    mkdir -p $ISTIO_ENVOY_DEBUG_DIR/usr/local/bin
+	+    cp <path-to-envoy-debug-binary> $ISTIO_ENVOY_DEBUG_DIR/usr/local/bin
+		 pushd $ISTIO_ENVOY_DEBUG_DIR
+		 if [ "$LOCAL_OS" == "Darwin" ] && [ "$GOOS" != "linux" ]; then
+			ISTIO_ENVOY_DEBUG_URL=${ISTIO_ENVOY_MAC_RELEASE_URL}
+		 fi
+		 echo "Downloading envoy debug artifact: ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_DEBUG_URL}"
+	-    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_DEBUG_URL} | tar xz
+	+#    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_DEBUG_URL} | tar xz
+		 cp usr/local/bin/envoy $ISTIO_ENVOY_DEBUG_PATH
+		 rm -rf usr
+		 popd
+
+		 # Download release envoy binary.
+	-    mkdir -p $ISTIO_ENVOY_RELEASE_DIR
+	+    mkdir -p $ISTIO_ENVOY_RELEASE_DIR/usr/local/bin
+	+    cp <path-to-envoy-release-binary> $ISTIO_ENVOY_RELEASE_DIR/usr/local/bin
+		 pushd $ISTIO_ENVOY_RELEASE_DIR
+		 if [ "$LOCAL_OS" == "Darwin" ] && [ "$GOOS" != "linux" ]; then
+			ISTIO_ENVOY_RELEASE_URL=${ISTIO_ENVOY_MAC_RELEASE_URL}
+		 fi
+		 echo "Downloading envoy release artifact: ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_RELEASE_URL}"
+	-    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_RELEASE_URL} | tar xz
+	+#    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_RELEASE_URL} | tar xz
+		 cp usr/local/bin/envoy $ISTIO_ENVOY_RELEASE_PATH
+		 rm -rf usr
+		 popd
+  ```  
+#### 2.4)  Edit file `$GOPATH/src/istio.io/istiobin/init_helm.sh` to refer to local Helm binary: 
+
+  ```diff
+	@@ -68,8 +68,9 @@ if [ ! -f ${ISTIO_OUT}/helm ] ; then
+		 TD=$(mktemp -d)
+		 # Install helm. Please keep it in sync with .circleci
+		 cd ${TD} && \
+	-        curl -Lo ${TD}/helm.tgz https://storage.googleapis.com/kubernetes-helm/helm-${HELM_VER}-${LOCAL_OS}-amd64.tar.gz && \
+	-        tar xfz helm.tgz && \
+	-        mv ${LOCAL_OS}-amd64/helm ${ISTIO_OUT}/helm && \
+	+       # curl -Lo ${TD}/helm.tgz https://storage.googleapis.com/kubernetes-helm/helm-${HELM_VER}-${LOCAL_OS}-amd64.tar.gz && \
+	+       # tar xfz helm.tgz && \
+	+       # mv ${LOCAL_OS}-amd64/helm ${ISTIO_OUT}/helm && \
+	+        cp <path-to-Helm-binary> ${ISTIO_OUT}/helm && \
+			 rm -rf ${TD}
+	 fi
+
   ```
- 
-   * Edit `/<source_root>/istio/pilot/proxy/envoy/BUILD` file to refer to local Envoy binary from a tar folder
-   ``` diff
-   @@ -66,5 +66,5 @@ genrule(
-   name = "envoy_binary",
-   srcs = ["@envoy_binary//file"],
-   outs = ["envoy"],
-   -    cmd = "tar xzf $(location @envoy_binary//file); mv usr/local/bin/envoy $@",
-   +    cmd = "tar xzf /home/envoy_binary.tar.gz; mv usr/local/bin/envoy $@",
-   )
-   ```  
-
-#### 2.4) Build Istio
+#### 2.5) Build Istio
 
   ```bash
   cd /<source_root>/istio
