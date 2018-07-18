@@ -15,27 +15,20 @@ The instructions provided below specify the steps to build [Istio](https://githu
 * Helm -- Instructions for building Helm can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Helm)
 
 ## Step 1: Install the dependencies
-
 * RHEL (7.3, 7.4, 7.5)
   ```bash
-   sudo yum install -y wget tar make flex zip unzip git vim gcc gcc-c++ libstdc++-* binutils-devel bzip2 which java-1.8.0-openjdk-1.8.0.151-5.b12.el7_4 java-1.8.0-openjdk-devel-1.8.0.151-5.b12.el7_4 automake autoconf libtool zlib  pkgconfig zlib-devel curl bison glibc* python-setuptools python-setuptools-devel python-devel swig numpy libcurl-devel scipy
-   sudo easy_install pip
-   sudo pip install wheel mock
+   sudo yum install -y wget tar make flex zip unzip git vim gcc gcc-c++ libstdc++-* binutils-devel bzip2 which java-1.8.0-openjdk java-1.8.0-openjdk-devel automake autoconf libtool zlib  pkgconfig zlib-devel curl bison glibc* python-setuptools python-setuptools-devel python-devel swig numpy libcurl-devel scipy
   ```
   
 * SLES (12 SP3)
   ```bash
    sudo zypper install -y wget tar make flex zip unzip git vim gcc gcc-c++ binutils-devel bzip2 glibc-devel glibc* makeinfo zlib-devel curl which java-1_8_0-openjdk-devel automake autoconf libtool zlib  pkg-config python-setuptools python-devel swig libcurl-devel python-numpy-devel 
-   sudo easy_install pip
-   sudo pip install wheel mock scipy
   ```  
   
 * Ubuntu 16.04
   ```bash
    sudo apt-get update  
    sudo apt-get install -y pkg-config zip gcc golang-1.9 g++ zlib1g-dev unzip git vim tar wget automake autoconf libtool make curl maven openjdk-8-jdk python-pip python-virtualenv python-numpy swig python-dev libcurl3-dev python-mock python-scipy bzip2 glibc*   
-   sudo easy_install pip  
-   sudo pip install wheel backports.weakref portpicker
    export PATH=/usr/lib/go-1.9/bin:$PATH
   ```
  
@@ -43,7 +36,6 @@ The instructions provided below specify the steps to build [Istio](https://githu
   ```bash
    sudo apt-get update  
    sudo apt-get install -y pkg-config zip gcc golang-1.9 g++ zlib1g-dev unzip git vim tar wget automake autoconf libtool make curl maven openjdk-8-jdk python-pip python-virtualenv python-numpy swig python-dev libcurl3-dev python-mock python-scipy bzip2 glibc*   
-   sudo pip install wheel backports.weakref portpicker
    export PATH=/usr/lib/go-1.9/bin:$PATH
   ```
 
@@ -59,8 +51,7 @@ The instructions provided below specify the steps to build [Istio](https://githu
   git checkout 1.0.0-snapshot.0
   ```
 
-```  
-#### 2.3)  Edit `$GOPATH/src/istio.io/istio/bin/init.sh` file to refer to local Envoy binaries:
+#### 2.2)  Edit `$GOPATH/src/istio.io/istio/bin/init.sh` file to refer to local Envoy binaries:
 
   ```diff
 	@@ -120,25 +120,27 @@ if [ ! -f "$ISTIO_ENVOY_DEBUG_PATH" ] || [ ! -f "$ISTIO_ENVOY_RELEASE_PATH" ] ;
@@ -96,8 +87,10 @@ The instructions provided below specify the steps to build [Istio](https://githu
 		 rm -rf usr
 		 popd
   ```  
-#### 2.4)  Edit file `$GOPATH/src/istio.io/istio/bin/init_helm.sh` to refer to local Helm binary: 
 
+#### 2.3)  Edit file `$GOPATH/src/istio.io/istio/bin/init_helm.sh` to refer to local Helm binary: 
+
+  
   ```diff
 	@@ -68,8 +68,9 @@ if [ ! -f ${ISTIO_OUT}/helm ] ; then
 		 TD=$(mktemp -d)
@@ -114,7 +107,7 @@ The instructions provided below specify the steps to build [Istio](https://githu
 	 fi
 
   ```
-#### 2.5) Build Istio
+#### 2.4) Build Istio
 
   ```bash
   cd $GOPATH/src/istio.io/istio
@@ -125,11 +118,12 @@ The instructions provided below specify the steps to build [Istio](https://githu
 
 #### Prerequisites  
 
-  * You must have Kubernetes cluster setup of version 1.7.3+ . At the time of creation of these build instructions Istio was verified using Kubernetes version 1.8.3.
+  * You must have Kubernetes 1.9 or newer cluster with RBAC (Role-Based Access Control) enabled. At the time of creation of these build instructions Istio was verified using Minikube v0.26.1.
   * You should also have a local configured copy of kubectl.
- Download Kubernetes binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.8.md#v182).
+ Download Kubernetes binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.10.md#downloads-for-v1100).
 
 #### 3.1) Run the test cases
+  * Start kubernetes cluster using `minikube start --bootstrapper kubeadm --vm-driver=none`
   ```bash
   cd $GOPATH/src/istio.io/istio
   make test
@@ -137,19 +131,16 @@ The instructions provided below specify the steps to build [Istio](https://githu
 
  _**Note:**_ 
 
-* Below Test Cases pass on master branch.
-   *   /pilot/platform/kube/admit:go_default_test
-   *   /mixer/pkg/config/crd:go_default_test
+* Below Test Case is currently failing 
+   *   mixer/test/spybackend
 
-* Below Test Cases pass on setting up Kubernetes cluster.
-    *   /broker/pkg/platform/kube/crd:go_default_test
-    *   /pilot/adapter/config/crd:go_default_test
-    *   /pilot/platform/kube:go_default_test
-    *   /pilot/platform/kube/inject:go_default_test
+* Below Test Cases fail on x86 too:
+    *   mixer/test/client/istio_authn_origin_jwt_bound_origin
+    *   mixer/test/client/istio_authn_origin_jwt_bound_peer
+    *   mixer/test/client/istio_authn_peer_jwt_bound_peer
 
 ## Step 4: Istio Integration 
       
-
   *  [Istio with Kubernetes](https://github.com/linux-on-ibm-z/docs/wiki/Building-Istio-with-Kubernetes) 
    
 ## Reference
