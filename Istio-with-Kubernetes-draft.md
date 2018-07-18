@@ -233,6 +233,7 @@ _**General Notes:**_
      mixer/docker/Dockerfile.mixer_debug
      pilot/docker/Dockerfile.proxy_init
      security/docker/Dockerfile.node-agent-test
+     security/docker/Dockerfile.citadel-test
   ```
 
   ```diff
