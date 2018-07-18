@@ -118,12 +118,11 @@ The instructions provided below specify the steps to build [Istio](https://githu
 
 #### Prerequisites  
 
-  * You must have Kubernetes 1.9 or newer cluster with RBAC (Role-Based Access Control) enabled. At the time of creation of these build instructions Istio was verified using Minikube v0.26.1.
-  * You should also have a local configured copy of kubectl.
- Download Kubernetes binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.10.md#downloads-for-v1100).
+  * You must have Kubernetes 1.9 or newer cluster with RBAC (Role-Based Access Control) enabled. You should also have a local configured copy of kubectl. Download Kubernetes binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.10.md#downloads-for-v1100). At the time of creation of these build instructions Istio was verified using Minikube v0.26.1.
+  * Start kubernetes cluster using `minikube start --bootstrapper kubeadm --vm-driver=none`
 
 #### 3.1) Run the test cases
-  * Start kubernetes cluster using `minikube start --bootstrapper kubeadm --vm-driver=none`
+  
   ```bash
   cd $GOPATH/src/istio.io/istio
   make test
