@@ -94,70 +94,58 @@ _**General Notes:**_
   docker tag statsd-exporter:HEAD prom/statsd-exporter:v0.5.0
   ```
 #### 1.2) Build prometheus image
-     * Create a Dockerfile with below contents:
+  * Create a Dockerfile with below contents:
 	 
-	 ```shell
-		# Base Image
-		FROM s390x/ubuntu:16.04
+	```shell
+	FROM s390x/ubuntu:16.04
 
-		# The author
-		MAINTAINER LoZ Open Source Ecosystem (https://www.ibm.com/developerworks/community/groups/community/lozopensource)
+	ENV GOPATH=/go PATH=/usr/lib/go-1.10/bin:$PATH:/go/bin:/prometheus
 
-		ENV GOPATH=/go PATH=/usr/lib/go-1.10/bin:$PATH:/go/bin:/prometheus
-
-		#Install depenedencies
-		RUN apt-get update && apt-get install -y \
-			cmake \
-			curl \
-			gcc \
-			git \
-			g++ \
-			make \
-			tar \
-			wget \
+	#Install depenedencies
+	RUN apt-get update && apt-get install -y \
+		cmake \
+		curl \
+		gcc \
+		git \
+		g++ \
+		make \
+		tar \
+		wget \
 			golang-1.10 \
 
+	 && mkdir -p $GOPATH/src/github.com/prometheus \
+	 && cd $GOPATH/src/github.com/prometheus \
+	 && git clone git://github.com/prometheus/prometheus.git \
+	 && cd prometheus \
+	 && git checkout v2.3.1 \
+	 && make build \
+	 && mkdir -p /prometheus && mkdir -p /etc/prometheus \
+	 && cp prometheus /bin/prometheus && cp promtool /bin/promtool \
+	 && cp -p documentation/examples/prometheus.yml /etc/prometheus/prometheus.yml \
+	 && chmod +x /etc/prometheus/prometheus.yml \
+	 && cp -Rf console_libraries /etc/prometheus/ \
+	 && cp -Rf consoles /etc/prometheus/
+	 && rm -rf /go/src/github.com \
 
-		# Download and build Prometheus
-		 && mkdir -p $GOPATH/src/github.com/prometheus \
-		 && cd $GOPATH/src/github.com/prometheus \
-		 && git clone git://github.com/prometheus/prometheus.git \
-		 && cd prometheus \
-		 && git checkout v2.3.1 \
-		 && make build \
-		 && mkdir -p /prometheus && cp -p prometheus promtool /prometheus/ \
-		 && mkdir -p /etc/prometheus \
-		 && cp -p documentation/examples/prometheus.yml /etc/prometheus/prometheus.yml \
-		 && chmod +x /etc/prometheus/prometheus.yml \
-		 && cp -Rf console_libraries /etc/prometheus/ \
-		 && cp -Rf consoles /etc/prometheus/ \
-		 && rm -rf /go/src/github.com \
 
-		# Clean up unwanted packages
-		 && apt-get remove -y \
-			cmake \
-			curl \
-			gcc \
-			git \
-			g++ \
-			make \
-			wget \
-			golang-1.10 \
-		 && apt autoremove -y \
-		 && apt-get clean && rm -rf /var/lib/apt/lists/*
-
-		#Export port 9090
-		EXPOSE 9090
-		VOLUME [ "/prometheus" ]
-
-		CMD prometheus --config.file=/etc/prometheus/prometheus.yml --web.console.libraries=/etc/prometheus/console_libraries --web.console.templates=/etc/prometheus/consoles
-	 ```
+	#Export port 9090
+	EXPOSE 9090
+	VOLUME     [ "/prometheus" ]
+	WORKDIR    /prometheus
+	ENTRYPOINT [ "/bin/prometheus" ]
+	CMD        [ "--config.file=/etc/prometheus/prometheus.yml", \
+				 "--storage.tsdb.path=/prometheus", \
+				 "--web.console.libraries=/usr/share/prometheus/console_libraries", \
+				 "--web.console.templates=/usr/share/prometheus/consoles" ]
+	 
+	```
 	 Create docker image:
 	 `docker build -t prom/prometheus:latest .`
+	 
 #### 1.3) Build Grafana image
-    * Create a Dockerfile with below contents:
+  * Create a Dockerfile with below contents:
 
-		```
+	```shell
 		# Base Image
 		FROM s390x/ubuntu:16.04
 
@@ -228,34 +216,36 @@ _**General Notes:**_
 
 		ENTRYPOINT grafana-server start
 
-		```
+	```
 	  Create docker image:
 	 `docker build -t grafana/grafana:5.0.4 .`
 	 
 #### 1.4) Build Hyperkube image 
-
-	```shell
-	docker pull k8s.gcr.io/hyperkube-s390x:v1.10.5
-	docker tag k8s.gcr.io/hyperkube-s390x:v1.10.5 quay.io/coreos/hyperkube:v1.7.6_coreos.0
-	```
+  ```shell
+  docker pull k8s.gcr.io/hyperkube-s390x:v1.10.5
+  docker tag k8s.gcr.io/hyperkube-s390x:v1.10.5 quay.io/coreos/hyperkube:v1.7.6_coreos.0
+  ```
 #### 1.2) Modify below files to use s390x base image:
-     `addons/servicegraph/docker/Dockerfile.servicegraph_debug`
-	 `docker/Dockerfile.xenial_debug`
-	 `mixer/docker/Dockerfile.mixer_debug`
-	 `pilot/docker/Dockerfile.proxy_init`
-	 `security/docker/Dockerfile.node-agent-test`
 
-	```diff
-	-FROM ubuntu:xenial
-	+FROM s390x/ubuntu:16.04
-	```
+  ```bash
+     addons/servicegraph/docker/Dockerfile.servicegraph_debug
+     docker/Dockerfile.xenial_debug
+     mixer/docker/Dockerfile.mixer_debug
+     pilot/docker/Dockerfile.proxy_init
+     security/docker/Dockerfile.node-agent-test
+  ```
+
+  ```diff
+  -FROM ubuntu:xenial
+  +FROM s390x/ubuntu:16.04
+  ```
   
 #### 1.6) Build istionightly/base_debug image
  
-	```
-	cd docker 
-	docker build -t istionightly/base_debug:latest -f Dockerfile.xenial_debug .
-	```
+  ```
+  cd docker 
+  docker build -t istionightly/base_debug:latest -f Dockerfile.xenial_debug .
+  ```
 
 ### 2. Kubernetes local cluster setup with Istio
 
@@ -265,45 +255,33 @@ Setup local cluster using kubeadm, ensure to run as an root user. Backend cluste
 
 #### 2.2) Istio integration with Kubernetes
   ```bash
-  cd $GOPATH/istio
-  ```
-
-  * Update `install/kubernetes/istio.yaml`
-
-  ```diff
-  @@ -1111,7 +1111,7 @@ data:
-	     #
-	     # Statsd metrics collector. Istio mixer exposes a UDP endpoint
-	     # to collect and convert statsd metrics into Prometheus metrics.
-  -      statsdUdpAddress: istio-mixer.istio-system:9125
-  +      #statsdUdpAddress: istio-mixer.istio-system:9125
-	     # Uncomment the following line to enable mutual TLS authentication between
-	     # sidecars and istio control plane.
-	     # controlPlaneAuthPolicy: MUTUAL_TLS
-  @@ -1315,8 +1315,6 @@ spec:
-	  	 - istio-ingress
-	  	 - --zipkinAddress
-	  	 - zipkin:9411
-  -        - --statsdUdpAddress
-  -        - istio-mixer:9125
-	  	 - --proxyAdminPort
-		 - "15000"
+  cd $GOPATH/src/istio.io/istio
+  ./install/updateVersion.sh
   ```
 
   * Run `istio.yaml` and verify if all the istio pods are in running state.
   ```bash
-  cd $GOPATH
-  kubectl apply -f ./istio/install/kubernetes/istio.yaml
+  kubectl apply -f ./install/kubernetes/istio.yaml
   kubectl get pods -n istio-system
   ```
   * You should get output in following form
   
   ```bash
-  NAME                            READY     STATUS    RESTARTS   AGE
-  istio-ca-55b954ff7-w564v        1/1       Running   0          3m
-  istio-ingress-7df7c46c7-8bg7f   1/1       Running   0          3m
-  istio-mixer-59cc756b48-bhmql    3/3       Running   0          3m
-  istio-pilot-55bb7f5d9d-klmjg    2/2       Running   0          3m
+	NAME                                       READY     STATUS      RESTARTS   AGE
+	istio-citadel-6d6cc848d6-5jpxg             1/1       Running     0          1d
+	istio-cleanup-old-ca-s5wn5                 0/1       Completed   0          1d
+	istio-cleanup-secrets-xpkjf                0/1       Completed   0          1d
+	istio-egressgateway-7b59654465-6n58h       1/1       Running     4          1d
+	istio-galley-75c7bf4f68-tgvrs              1/1       Running     0          1d
+	istio-ingress-76c54f8d49-9vmkp             1/1       Running     4          1d
+	istio-ingressgateway-5cf45b464f-hr9rj      1/1       Running     4          1d
+	istio-mixer-post-install-qqc5s             0/1       Completed   1          1d
+	istio-pilot-5b48dd5885-7nzqr               2/2       Running     4          1d
+	istio-policy-66c8687b88-8cd2x              2/2       Running     4          1d
+	istio-sidecar-injector-db7c4d685-l47gg     1/1       Running     0          1d
+	istio-statsd-prom-bridge-949999c4c-ftws2   1/1       Running     0          1d
+	istio-telemetry-6f5887bf96-6vkzl           2/2       Running     4          1d
+	prometheus-7ddc6f79cb-zq655                1/1       Running     0          1d
   ```
 
 ### 3. Usage samples
