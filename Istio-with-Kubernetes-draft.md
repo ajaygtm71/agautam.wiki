@@ -1,6 +1,5 @@
 # Integrating Istio with Kubernetes
 
-Istio is used as an open platform to connect, manage, and secure microservices in kubernetes cluster across the cloud. 
 The instructions provided below specify the steps to integrate 1.0.0-snapshot.0 with Kubernetes on Linux on IBM Z for following distribution:
 
 *    RHEL (7.3, 7.4, 7.5)
@@ -8,21 +7,24 @@ The instructions provided below specify the steps to integrate 1.0.0-snapshot.0 
 *    SLES (12 SP3)
 
 _**General Notes:**_
-* _When following the steps below please use a standard permission user unless otherwise specified._
 
+* _Below steps should be performed as `root` user._
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
 ### Prerequisites:
 * Istioctl and its associated binaries -- Instructions for building can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Istio)
 
 ### Step 1: Build Istio component Images
+#### 1.1) Set below env variables:
 
-#### 1.1) Build prometheus/statsd-exporter image
+```
+export GOPATH=/<source_root>/
+export PATH=$PATH:$GOPATH/bin
+```
+#### 1.2) Build prometheus/statsd-exporter image
 
   * Build `quay.io/prometheus/s390x/busybox` image which is referred while building `prom/statsd-exporter`
   ```bash
-  cd /<source_root>/
-  export GOPATH=`pwd`
   cd $GOPATH
   git clone https://github.com/prometheus/busybox $GOPATH/src/github.com/prometheus/busybox
   cd $GOPATH/src/github.com/prometheus/busybox
@@ -93,7 +95,7 @@ _**General Notes:**_
   make docker
   docker tag statsd-exporter:HEAD prom/statsd-exporter:v0.5.0
   ```
-#### 1.2) Build prometheus image
+#### 1.3) Build prometheus image
   * Create a Dockerfile with below contents:
 	 
 	```shell
@@ -142,7 +144,7 @@ _**General Notes:**_
 	 Create docker image:
 	 `docker build -t prom/prometheus:latest .`
 	 
-#### 1.3) Build Grafana image
+#### 1.4) Build Grafana image
   * Create a Dockerfile with below contents:
 
 	```shell
@@ -220,13 +222,16 @@ _**General Notes:**_
 	  Create docker image:
 	 `docker build -t grafana/grafana:5.0.4 .`
 	 
-#### 1.4) Build Hyperkube image 
+#### 1.5) Build Hyperkube image 
   ```shell
   docker pull k8s.gcr.io/hyperkube-s390x:v1.10.5
   docker tag k8s.gcr.io/hyperkube-s390x:v1.10.5 quay.io/coreos/hyperkube:v1.7.6_coreos.0
   ```
-#### 1.2) Modify below files to use s390x base image:
-
+#### 1.6) Modify Dockerfiles to use s390x base image:
+  ```bash
+  cd $GOPATH:src/istio.io/istio
+  ```
+Dockerfiles to Modify:
   ```bash
      addons/servicegraph/docker/Dockerfile.servicegraph_debug
      docker/Dockerfile.xenial_debug
@@ -241,18 +246,23 @@ _**General Notes:**_
   +FROM s390x/ubuntu:16.04
   ```
   
-#### 1.6) Build istionightly/base_debug image
+#### 1.7) Build istionightly/base_debug image
  
   ```
-  cd docker 
+  cd $GOPATH:src/istio.io/istio/docker 
   docker build -t istionightly/base_debug:latest -f Dockerfile.xenial_debug .
   ```
-
+#### 1.8) Build remaining images
+ 
+  ```
+  cd $GOPATH:src/istio.io/istio/ 
+  make docker
+  ```
 ### 2. Kubernetes local cluster setup with Istio
 
 #### 2.1) Setup local kubernetes cluster
-You must have Kubernetes cluster setup of version 1.7.3+ .You should also have a local configured copy of kubectl. Download Kubernetes binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.8.md#v182) .
-Setup local cluster using kubeadm, ensure to run as an root user. Backend cluster networking should be enabled using either calico or flannel. At the time of creation of these build instructions Istio was verified using Kubernetes version 1.8.3 and with flannel backend.
+* You must have Kubernetes 1.9 or newer cluster with RBAC (Role-Based Access Control) enabled. You should also have a local configured copy of kubectl. Download Kubernetes binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.10.md#downloads-for-v1100). At the time of creation of these build instructions Istio was verified using Minikube v0.26.1.
+* Start kubernetes cluster using `minikube start --bootstrapper kubeadm --vm-driver=none`
 
 #### 2.2) Istio integration with Kubernetes
   ```bash
@@ -288,6 +298,6 @@ Setup local cluster using kubeadm, ensure to run as an root user. Backend cluste
 ### 3. Usage samples
 
 The demos of the simple usage of Istio with Kubernetes can be found at
-* [Istio Ingress Controller](https://istio.io/docs/tasks/traffic-management/ingress.html)
+* [Istio Ingress Controller](https://istio.io/docs/tasks/traffic-management/ingress/)
 
-So far the Istio Ingress demo has been verified on s390x with Kubernetes v1.8.6 version when the porting was conducted. Also note that all images used in the demo should be s390x compatible. Images pulled directly from the Internet cannot be used for s390x, using them on Linux on Z will lead to errors.    
+So far the Istio Ingress demo has been verified on s390x with Kubernetes v1.10.0 version when the porting was conducted. Also note that all images used in the demo should be s390x compatible. Images pulled directly from the Internet cannot be used for s390x, using them on Linux on Z will lead to errors.    
