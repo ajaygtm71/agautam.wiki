@@ -442,8 +442,16 @@ _**Note:** While building Istio Proxy, if build fails with an error `java.lang.O
    cd /<source_root>/proxy
    make test
    ```
-_**Note:** While running the test suite, some test cases might fail. Rerun them._  
-
+_**Note:** Below test failures are seen on IBM Z platform:_
+```
+//src/envoy/http/jwt_auth:http_filter_integration_test 
+//src/envoy/http/authn:authenticator_base_test  
+//src/envoy/http/authn:authn_utils_test 
+//src/envoy/http/authn:http_filter_integration_test
+//src/envoy/http/jwt_auth:jwt_authenticator_test
+//src/envoy/http/jwt_auth:jwt_test 
+//src/istio/mixerclient:referenced_test  
+```
 ## References:
    https://github.com/istio/proxy
    https://github.com/istio/istio/wiki/Dev-Guide
