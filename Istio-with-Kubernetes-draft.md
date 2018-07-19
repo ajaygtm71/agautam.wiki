@@ -249,7 +249,7 @@ Dockerfiles to Modify:
 #### 1.7) Build istionightly/base_debug image
  
   ```
-  cd $GOPATH:src/istio.io/istio/docker 
+  cd $GOPATH/src/istio.io/istio/docker 
   docker build -t istionightly/base_debug:latest -f Dockerfile.xenial_debug .
   ```
 #### 1.8) Build remaining images
