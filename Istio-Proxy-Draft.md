@@ -105,6 +105,7 @@ _**General Notes:**_
 ```
 	
 * Edit file `/<source_root>/envoy/source/common/common/compiler_requirements.h` (Only for SLES12-SP3)
+
     ```diff
     @@ -9,12 +9,12 @@ namespace Envoy {
      // See:
@@ -156,131 +157,7 @@ _**General Notes:**_
 	 // Note BoringSSL only supports standard 32-bit and 64-bit two's-complement,
 	 // little-endian architectures. Functions will not produce the correct answer	
     ```	
-#### 2.4) Download source code of Abseil-cpp
-```bash
-    cd /<source_root>/
-    git clone https://github.com/abseil/abseil-cpp com_google_absl
-    cd com_google_absl && git reset --hard "92020a042c0cd46979db9f6f0cb32783dc07765e"
-```
-* Edit according to following diff:
 
-    ```diff
-	a/absl/base/internal/endian_test.cc b/absl/base/internal/endian_test.cc
-	index f3ff4b3..636e2cf 100644
-	--- a/absl/base/internal/endian_test.cc
-	+++ b/absl/base/internal/endian_test.cc
-	@@ -30,6 +30,7 @@ const uint64_t kInitialNumber{0x0123456789abcdef};
-	 const uint64_t k64Value{kInitialNumber};
-	 const uint32_t k32Value{0x01234567};
-	 const uint16_t k16Value{0x0123};
-	+const uint8_t k8Value{0x01};
-	 const int kNumValuesToTest = 1000000;
-	 const int kRandomSeed = 12345;
-	diff --git a/absl/debugging/internal/examine_stack.cc b/absl/debugging/internal/examine_stack.cc
-	index 8434709..88aa517 100644
-	--- a/absl/debugging/internal/examine_stack.cc
-	+++ b/absl/debugging/internal/examine_stack.cc
-	@@ -55,6 +55,8 @@ void* GetProgramCounter(void* vuc) {
-	 #elif defined(__x86_64__)
-		 if (16 < ABSL_ARRAYSIZE(context->uc_mcontext.gregs))
-		   return reinterpret_cast<void*>(context->uc_mcontext.gregs[16]);
-	+#elif defined(__s390x__)
-	+    return nullptr;
-	 #else
-	 #error "Undefined Architecture."
-	 #endif
-	diff --git a/absl/debugging/internal/stacktrace_config.h b/absl/debugging/internal/stacktrace_config.h
-	index 48adfcc..020cda3 100644
-	--- a/absl/debugging/internal/stacktrace_config.h
-	+++ b/absl/debugging/internal/stacktrace_config.h
-	@@ -26,7 +26,7 @@
-	 #error ABSL_STACKTRACE_INL_HEADER cannot be directly set
-	 #elif defined(__native_client__) || defined(__APPLE__) || \
-		 defined(__FreeBSD__) || defined(__ANDROID__) || defined(__myriad2__) || \
-	-    defined(__asmjs__) || defined(__wasm__) || defined(__Fuchsia__)
-	+    defined(__asmjs__) || defined(__wasm__) || defined(__Fuchsia__) || defined(__s390x__)
-	 #define ABSL_STACKTRACE_INL_HEADER \
-		 "absl/debugging/internal/stacktrace_unimplemented-inl.inc"
-	@@ -55,7 +55,7 @@
-		 "absl/debugging/internal/stacktrace_arm-inl.inc"
-	 # endif
-	 #else  // defined(NO_FRAME_POINTER)
-	-# if defined(__i386__) || defined(__x86_64__) || defined(__aarch64__)
-	+# if defined(__i386__) || defined(__x86_64__) || defined(__aarch64__) || defined(__s390x__)
-	 #define ABSL_STACKTRACE_INL_HEADER \
-		 "absl/debugging/internal/stacktrace_unimplemented-inl.inc"
-	 # elif defined(__ppc__) || defined(__PPC__)
-	diff --git a/absl/strings/str_cat_test.cc b/absl/strings/str_cat_test.cc
-	index e9d6769..a22df3e 100644
-	--- a/absl/strings/str_cat_test.cc
-	+++ b/absl/strings/str_cat_test.cc
-	@@ -28,7 +28,7 @@
-	 #define ABSL_EXPECT_DEBUG_DEATH(statement, regex) \
-	   EXPECT_DEBUG_DEATH(statement, ".*")
-	 #else
-	-#define ABSL_EXPECT_DEBUG_DEATH EXPECT_DEBUG_DEATH
-	+//#define ABSL_EXPECT_DEBUG_DEATH EXPECT_DEBUG_DEATH
-	 #endif
-	 namespace {
-	@@ -405,9 +405,9 @@ TEST(StrAppend, Death) {
-	   std::string s = "self";
-	   // on linux it's "assertion", on mac it's "Assertion",
-	   // on chromiumos it's "Assertion ... failed".
-	-  ABSL_EXPECT_DEBUG_DEATH(absl::StrAppend(&s, s.c_str() + 1),
-	+  /*ABSL_EXPECT_DEBUG_DEATH(absl::StrAppend(&s, s.c_str() + 1),
-							   "ssertion.*failed");
-	-  ABSL_EXPECT_DEBUG_DEATH(absl::StrAppend(&s, s), "ssertion.*failed");
-	+  ABSL_EXPECT_DEBUG_DEATH(absl::StrAppend(&s, s), "ssertion.*failed");*/
-	 }
-	 #endif  // GTEST_HAS_DEATH_TEST
-	diff --git a/absl/strings/string_view_test.cc b/absl/strings/string_view_test.cc
-	index fffa7b9..8912f32 100644
-	--- a/absl/strings/string_view_test.cc
-	+++ b/absl/strings/string_view_test.cc
-	@@ -35,7 +35,7 @@
-	 #define ABSL_EXPECT_DEATH_IF_SUPPORTED(statement, regex) \
-	   EXPECT_DEATH_IF_SUPPORTED(statement, ".*")
-	 #else
-	-#define ABSL_EXPECT_DEATH_IF_SUPPORTED EXPECT_DEATH_IF_SUPPORTED
-	+//#define ABSL_EXPECT_DEATH_IF_SUPPORTED EXPECT_DEATH_IF_SUPPORTED
-	 #endif
-	 namespace {
-	@@ -1077,8 +1077,8 @@ TEST(HugeStringView, TwoPointTwoGB) {
-	 #if !defined(NDEBUG) && !defined(ABSL_HAVE_STD_STRING_VIEW)
-	 TEST(NonNegativeLenTest, NonNegativeLen) {
-	-  ABSL_EXPECT_DEATH_IF_SUPPORTED(absl::string_view("xyz", -1),
-	-                                 "len <= kMaxSize");
-	+  //ABSL_EXPECT_DEATH_IF_SUPPORTED(absl::string_view("xyz", -1),
-	+  //                               "len <= kMaxSize");
-	 }
-	 TEST(LenExceedsMaxSizeTest, LenExceedsMaxSize) {
-	@@ -1088,8 +1088,8 @@ TEST(LenExceedsMaxSizeTest, LenExceedsMaxSize) {
-	   absl::string_view ok_view("", max_size);
-	   // Adding one to the max should trigger an assertion.
-	-  ABSL_EXPECT_DEATH_IF_SUPPORTED(absl::string_view("", max_size + 1),
-	-                                 "len <= kMaxSize");
-	+  //ABSL_EXPECT_DEATH_IF_SUPPORTED(absl::string_view("", max_size + 1),
-	+  //                               "len <= kMaxSize");
-	 }
-	 #endif  // !defined(NDEBUG) && !defined(ABSL_HAVE_STD_STRING_VIEW)
-	 
-	 
-	 Another change needed in abseil which appeared in proxy build :
-	 
-	 absl/base/internal/direct_mmap.h
-	 line number 93:
-	 #elif defined(__s390x__)
-	  // On s390x, mmap() arguments are passed in memory.
-	  unsigned long buf[6] = {reinterpret_cast<unsigned long>(start),  // NOLINT
-							  static_cast<unsigned long>(length),      // NOLINT
-							  static_cast<unsigned long>(prot),        // NOLINT
-							  static_cast<unsigned long>(flags),       // NOLINT
-							  static_cast<unsigned long>(fd),          // NOLINT
-							  static_cast<unsigned long>(offset)};     // NOLINT
-	  return reinterpret_cast<void*>(syscall(SYS_mmap, buf));
-	#elif defined(__x86_64__)
-
-	```
 ## Step 3: Building Istio-proxy	
 #### 3.1) Download source code of Istio Proxy version 1.0.0-snapshot.0
 ```bash
@@ -305,34 +182,6 @@ _**General Notes:**_
 	+bind(
 	+    name = "ssl",
 	+    actual = "@boringssl//:ssl",
-	+)
-	+local_repository(
-	+    name = "com_google_absl",
-	+    path = "/<source_root>/com_google_absl",
-	+)
-	+bind(
-	+    name = "abseil_base",
-	+    actual = "@com_google_absl//absl/base:base",
-	+)
-	+bind(
-	+    name = "abseil_strings",
-	+    actual = "@com_google_absl//absl/strings:strings",
-	+)
-	+bind(
-	+    name = "abseil_int128",
-	+    actual = "@com_google_absl//absl/numeric:int128",
-	+)
-	+bind(
-	+    name = "abseil_optional",
-	+    actual = "@com_google_absl//absl/types:optional",
-	+)
-	+bind(
-	+    name = "abseil_synchronization",
-	+    actual = "@com_google_absl//absl/synchronization:synchronization",
-	+)
-	+bind(
-	+        name = "abseil_symbolize",
-	+        actual = "@com_google_absl//absl/debugging:symbolize",
 	+)
 
 	 # When updating envoy sha manually please update the sha in istio.deps file also
@@ -362,7 +211,7 @@ _**General Notes:**_
 
 By default proxy binary is built in DEBUG mode, to build in RELEASE mode, edit file `/<source_root>/proxy/Makefile` as:
 
-```diff
+  ```diff
 	@@ -24,7 +24,7 @@
 	 TAG ?=
 
@@ -381,7 +230,7 @@ make build
 
 _**Note:** Build will fail with protobuf related error. Edit files  `/home/test/.cache/bazel/_bazel_test/9117dbd5b48ef627a7c5d4e641cfcb72/external/com_google_protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and `/home/test/.cache/bazel/_bazel_test/9117dbd5b48ef627a7c5d4e641cfcb72/external/com_google_protobuf_cc/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and rerun the build_  
  
-```diff
+  ```diff
     @@ -146,6 +146,13 @@
        return __atomic_load_n(ptr, __ATOMIC_RELAXED);
      }    
@@ -425,7 +274,7 @@ _**Note:** While building Istio Proxy, if build fails with an error `java.lang.O
 ## Step 4:  Execute Test Suite (Optional)
 * Edit file `/<source_root>/proxy/Makefile` to run only ipv4 test cases as ipv6 ones are not supported:
 
-    ```diff    	
+  ```diff    	
 	@@ -34,7 +34,7 @@ clean:
 			@bazel clean
 
