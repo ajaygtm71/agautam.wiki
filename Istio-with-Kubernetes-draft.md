@@ -100,10 +100,7 @@ export PATH=$PATH:$GOPATH/bin
 	 
 	```shell
 	FROM s390x/ubuntu:16.04
-
-	ENV GOPATH=/go PATH=/usr/lib/go-1.10/bin:$PATH:/go/bin:/prometheus
-
-	#Install depenedencies
+	ENV GOPATH=/go PATH=/usr/lib/go-1.10/bin:$PATH:/go/bin:/prometheus	
 	RUN apt-get update && apt-get install -y \
 		cmake \
 		curl \
@@ -128,8 +125,6 @@ export PATH=$PATH:$GOPATH/bin
 	 && cp -Rf console_libraries /etc/prometheus/ \
 	 && cp -Rf consoles /etc/prometheus/
 	 && rm -rf /go/src/github.com \
-
-
 	#Export port 9090
 	EXPOSE 9090
 	VOLUME     [ "/prometheus" ]
@@ -147,17 +142,10 @@ export PATH=$PATH:$GOPATH/bin
 #### 1.4) Build Grafana image
   * Create a Dockerfile with below contents:
 
-	```shell
-		# Base Image
+	```shell		
 		FROM s390x/ubuntu:16.04
-
-		# The author
-		MAINTAINER  LoZ Open Source Ecosystem (https://www.ibm.com/developerworks/community/groups/community/lozopensource)
-
 		ENV QT_QPA_PLATFORM=offscreen GOPATH=/opt
 		ENV PATH=$PATH:/opt/yarn-v1.3.2/bin:$GOPATH/bin:/opt/ibm/node/bin:/usr/lib/go-1.10/bin:/usr/share/grafana/bin/linux-s390x
-
-		# Install dependencies
 		RUN apt-get update -y && apt-get install -y \
 			build-essential \
 			gcc \
@@ -211,13 +199,9 @@ export PATH=$PATH:$GOPATH/bin
 		 && apt-get clean && rm -rf /var/lib/apt/lists/*  $GOPATH/src/github.com  /node-v8.11.3-linux-s390x
 
 		VOLUME ["/usr/share/grafana/conf","/usr/share/grafana/data"]
-
 		EXPOSE 3000
 		WORKDIR "/usr/share/grafana/"
-
-
 		ENTRYPOINT grafana-server start
-
 	```
 	  Create docker image:
 	 `docker build -t grafana/grafana:5.0.4 .`
@@ -280,18 +264,18 @@ Dockerfiles to Modify:
   ```bash
 	NAME                                       READY     STATUS      RESTARTS   AGE
 	istio-citadel-6d6cc848d6-5jpxg             1/1       Running     0          1d
-	istio-cleanup-old-ca-s5wn5                 0/1       Completed   0          1d
-	istio-cleanup-secrets-xpkjf                0/1       Completed   0          1d
-	istio-egressgateway-7b59654465-6n58h       1/1       Running     4          1d
+	istio-cleanup-old-ca-s5wn5                 0/1       Running     0          1d
+	istio-cleanup-secrets-xpkjf                0/1       Running     0          1d
+	istio-egressgateway-7b59654465-6n58h       1/1       Running     0          1d
 	istio-galley-75c7bf4f68-tgvrs              1/1       Running     0          1d
-	istio-ingress-76c54f8d49-9vmkp             1/1       Running     4          1d
-	istio-ingressgateway-5cf45b464f-hr9rj      1/1       Running     4          1d
-	istio-mixer-post-install-qqc5s             0/1       Completed   1          1d
-	istio-pilot-5b48dd5885-7nzqr               2/2       Running     4          1d
-	istio-policy-66c8687b88-8cd2x              2/2       Running     4          1d
+	istio-ingress-76c54f8d49-9vmkp             1/1       Running     0          1d
+	istio-ingressgateway-5cf45b464f-hr9rj      1/1       Running     0          1d
+	istio-mixer-post-install-qqc5s             0/1       Running     0          1d
+	istio-pilot-5b48dd5885-7nzqr               2/2       Running     0          1d
+	istio-policy-66c8687b88-8cd2x              2/2       Running     0          1d
 	istio-sidecar-injector-db7c4d685-l47gg     1/1       Running     0          1d
 	istio-statsd-prom-bridge-949999c4c-ftws2   1/1       Running     0          1d
-	istio-telemetry-6f5887bf96-6vkzl           2/2       Running     4          1d
+	istio-telemetry-6f5887bf96-6vkzl           2/2       Running     0          1d
 	prometheus-7ddc6f79cb-zq655                1/1       Running     0          1d
   ```
 
