@@ -48,59 +48,62 @@ The instructions provided below specify the steps to build [Istio](https://githu
 #### 2.2)  Edit `$GOPATH/src/istio.io/istio/bin/init.sh` file to refer to local Envoy binaries:
 
   ```diff
-	@@ -120,25 +120,27 @@ if [ ! -f "$ISTIO_ENVOY_DEBUG_PATH" ] || [ ! -f "$ISTIO_ENVOY_RELEASE_PATH" ] ;
-		 rm -f ${ISTIO_OUT}/envoy ${ROOT}/pilot/pkg/proxy/envoy/envoy ${ISTIO_BIN}/envoy
+@@ -120,25 +120,27 @@ if [ ! -f "$ISTIO_ENVOY_DEBUG_PATH" ] || [ ! -f "$ISTIO_ENVOY_RELEASE_PATH" ] ;
+	 rm -f ${ISTIO_OUT}/envoy ${ROOT}/pilot/pkg/proxy/envoy/envoy ${ISTIO_BIN}/envoy
 
-		 # Download debug envoy binary.
-	-    mkdir -p $ISTIO_ENVOY_DEBUG_DIR
-	+    mkdir -p $ISTIO_ENVOY_DEBUG_DIR/usr/local/bin
-	+    cp <path-to-envoy-debug-binary> $ISTIO_ENVOY_DEBUG_DIR/usr/local/bin
-		 pushd $ISTIO_ENVOY_DEBUG_DIR
-		 if [ "$LOCAL_OS" == "Darwin" ] && [ "$GOOS" != "linux" ]; then
-			ISTIO_ENVOY_DEBUG_URL=${ISTIO_ENVOY_MAC_RELEASE_URL}
-		 fi
-		 echo "Downloading envoy debug artifact: ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_DEBUG_URL}"
-	-    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_DEBUG_URL} | tar xz
-	+#    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_DEBUG_URL} | tar xz
-		 cp usr/local/bin/envoy $ISTIO_ENVOY_DEBUG_PATH
-		 rm -rf usr
-		 popd
-
-		 # Download release envoy binary.
-	-    mkdir -p $ISTIO_ENVOY_RELEASE_DIR
-	+    mkdir -p $ISTIO_ENVOY_RELEASE_DIR/usr/local/bin
-	+    cp <path-to-envoy-release-binary> $ISTIO_ENVOY_RELEASE_DIR/usr/local/bin
-		 pushd $ISTIO_ENVOY_RELEASE_DIR
-		 if [ "$LOCAL_OS" == "Darwin" ] && [ "$GOOS" != "linux" ]; then
-			ISTIO_ENVOY_RELEASE_URL=${ISTIO_ENVOY_MAC_RELEASE_URL}
-		 fi
-		 echo "Downloading envoy release artifact: ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_RELEASE_URL}"
-	-    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_RELEASE_URL} | tar xz
-	+#    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_RELEASE_URL} | tar xz
-		 cp usr/local/bin/envoy $ISTIO_ENVOY_RELEASE_PATH
-		 rm -rf usr
-		 popd
-  ```  
-
+	 # Download debug envoy binary.
+-    mkdir -p $ISTIO_ENVOY_DEBUG_DIR
++    mkdir -p $ISTIO_ENVOY_DEBUG_DIR/usr/local/bin
++    cp <path-to-envoy-debug-binary> $ISTIO_ENVOY_DEBUG_DIR/usr/local/bin
+	 pushd $ISTIO_ENVOY_DEBUG_DIR
+	 if [ "$LOCAL_OS" == "Darwin" ] && [ "$GOOS" != "linux" ]; then
+		ISTIO_ENVOY_DEBUG_URL=${ISTIO_ENVOY_MAC_RELEASE_URL}
+	 fi
+	 echo "Downloading envoy debug artifact: ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_DEBUG_URL}"
+-    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_DEBUG_URL} | tar xz
++#    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_DEBUG_URL} | tar xz
+	 cp usr/local/bin/envoy $ISTIO_ENVOY_DEBUG_PATH
+	 rm -rf usr
+	 popd
+	 
+	 # Download release envoy binary.
+-    mkdir -p $ISTIO_ENVOY_RELEASE_DIR
++    mkdir -p $ISTIO_ENVOY_RELEASE_DIR/usr/local/bin
++    cp <path-to-envoy-release-binary> $ISTIO_ENVOY_RELEASE_DIR/usr/local/bin
+	 pushd $ISTIO_ENVOY_RELEASE_DIR
+	 if [ "$LOCAL_OS" == "Darwin" ] && [ "$GOOS" != "linux" ]; then
+		ISTIO_ENVOY_RELEASE_URL=${ISTIO_ENVOY_MAC_RELEASE_URL}
+	 fi
+	 echo "Downloading envoy release artifact: ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_RELEASE_URL}"
+-    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_RELEASE_URL} | tar xz
++#    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_RELEASE_URL} | tar xz
+	 cp usr/local/bin/envoy $ISTIO_ENVOY_RELEASE_PATH
+	 rm -rf usr
+	 popd
+```  
+  ```diff
+  - run "${JAVAC}" -classpath "${classpath}" -sourcepath "${sourcepath}" \
+  + run "${JAVAC}" -J-Xms1g -J-Xmx1g -classpath "${classpath}" -sourcepath "${sourcepath}" \
+  ```
+  
 #### 2.3)  Edit file `$GOPATH/src/istio.io/istio/bin/init_helm.sh` to refer to local Helm binary: 
 
-  
   ```diff
-	@@ -68,8 +68,9 @@ if [ ! -f ${ISTIO_OUT}/helm ] ; then
-		 TD=$(mktemp -d)
-		 # Install helm. Please keep it in sync with .circleci
-		 cd ${TD} && \
-	-        curl -Lo ${TD}/helm.tgz https://storage.googleapis.com/kubernetes-helm/helm-${HELM_VER}-${LOCAL_OS}-amd64.tar.gz && \
-	-        tar xfz helm.tgz && \
-	-        mv ${LOCAL_OS}-amd64/helm ${ISTIO_OUT}/helm && \
-	+       # curl -Lo ${TD}/helm.tgz https://storage.googleapis.com/kubernetes-helm/helm-${HELM_VER}-${LOCAL_OS}-amd64.tar.gz && \
-	+       # tar xfz helm.tgz && \
-	+       # mv ${LOCAL_OS}-amd64/helm ${ISTIO_OUT}/helm && \
-	+        cp <path-to-Helm-binary> ${ISTIO_OUT}/helm && \
-			 rm -rf ${TD}
-	 fi
-
-  ```
+@@ -68,8 +68,9 @@ if [ ! -f ${ISTIO_OUT}/helm ] ; then
+	 TD=$(mktemp -d)
+	 # Install helm. Please keep it in sync with .circleci
+	 cd ${TD} && \
+-        curl -Lo ${TD}/helm.tgz https://storage.googleapis.com/kubernetes-helm/helm-${HELM_VER}-${LOCAL_OS}-amd64.tar.gz && \
+-        tar xfz helm.tgz && \
+-        mv ${LOCAL_OS}-amd64/helm ${ISTIO_OUT}/helm && \
++       # curl -Lo ${TD}/helm.tgz https://storage.googleapis.com/kubernetes-helm/helm-${HELM_VER}-${LOCAL_OS}-amd64.tar.gz && \
++       # tar xfz helm.tgz && \
++       # mv ${LOCAL_OS}-amd64/helm ${ISTIO_OUT}/helm && \
++        cp <path-to-Helm-binary> ${ISTIO_OUT}/helm && \
+		 rm -rf ${TD}
+ fi
+``` 	
+	
 #### 2.4) Build Istio
 
   ```bash
