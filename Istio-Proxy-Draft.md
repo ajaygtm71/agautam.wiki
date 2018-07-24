@@ -212,15 +212,15 @@ _**General Notes:**_
 By default proxy binary is built in DEBUG mode, to build in RELEASE mode, edit file `/<source_root>/proxy/Makefile` as:
 
   ```diff
-	@@ -24,7 +24,7 @@
-	 TAG ?=
+@@ -24,7 +24,7 @@
+ TAG ?=
+ 
+ build:
+-       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...
++       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...
 
-	 build:
-	-       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...
-	+       @bazel $(BAZEL_STARTUP_ARGS) build -c opt $(BAZEL_BUILD_ARGS) //...
-
-	 # Build only envoy - fast
-	 build_envoy:	
+ # Build only envoy - fast
+ build_envoy:	
 ```
 
 ```bash
@@ -231,20 +231,20 @@ make build
 _**Note:** Build will fail with protobuf related error. Edit files  `/home/test/.cache/bazel/_bazel_test/9117dbd5b48ef627a7c5d4e641cfcb72/external/com_google_protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and `/home/test/.cache/bazel/_bazel_test/9117dbd5b48ef627a7c5d4e641cfcb72/external/com_google_protobuf_cc/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and rerun the build_  
  
   ```diff
-    @@ -146,6 +146,13 @@
-       return __atomic_load_n(ptr, __ATOMIC_RELAXED);
-     }    
+@@ -146,6 +146,13 @@
+   return __atomic_load_n(ptr, __ATOMIC_RELAXED);
+ }    
 
-    +inline Atomic64 Release_CompareAndSwap(volatile Atomic64* ptr,
-    +                                       Atomic64 old_value,
-    +                                       Atomic64 new_value) {
-    +  __atomic_compare_exchange_n(ptr, &old_value, new_value, false,
-    +                              __ATOMIC_RELEASE, __ATOMIC_ACQUIRE);
-    +  return old_value;
-    +}
-     #endif // defined(__LP64__)
++inline Atomic64 Release_CompareAndSwap(volatile Atomic64* ptr,
++                                       Atomic64 old_value,
++                                       Atomic64 new_value) {
++  __atomic_compare_exchange_n(ptr, &old_value, new_value, false,
++                              __ATOMIC_RELEASE, __ATOMIC_ACQUIRE);
++  return old_value;
++}
+ #endif // defined(__LP64__)
 
-     }  // namespace internal  
+ }  // namespace internal  
 ```
 	
 _**Note:** Build might fail with following error. Rerun the build without doing make clean._  
@@ -272,25 +272,27 @@ _**Note:** While building Istio Proxy, if build fails with an error `java.lang.O
   _**Note:** Once the build completes, the binary file named `envoy` will be created at the following location: `/<source_root>/proxy/bazel-bin/src/envoy`._ 
 
 ## Step 4:  Execute Test Suite (Optional)
+
 * Edit file `/<source_root>/proxy/Makefile` to run only ipv4 test cases as ipv6 ones are not supported:
 
-  ```diff    	
+   ```diff 	
 	@@ -34,7 +34,7 @@ clean:
 			@bazel clean
 
-	 test:
+	test:
 	-       @bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //...
 	+       @bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //... --test_env=ENVOY_IP_TEST_VERSIONS=v4only
 
-	 test_envoy:
+	test_envoy:
 			@bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //src/envoy/mixer/...
+   ```
 
-    ```
 * Run the test suite
    ```bash
    cd /<source_root>/proxy
    make test
    ```
+
 _**Note:** Below test failures are seen on IBM Z platform:_
 ```
 //src/envoy/http/jwt_auth:http_filter_integration_test 
