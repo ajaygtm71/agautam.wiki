@@ -13,6 +13,7 @@ _**General Notes:**_
 
 ### Prerequisites:
 * Istioctl and its associated binaries -- Instructions for building can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Istio)
+* Docker -- Instructions to install Docker can be found [here](https://www.ibm.com/developerworks/linux/linux390/docker.html) (Docker-ce versions between 17.06 and 18.02 have a known [issue](https://github.com/docker/for-linux/issues/238) on IBM Z. This has been fixed in version 18.03, refer to docker release [link](https://github.com/docker/docker-ce/releases) for most up to date information on which another version might contain this fix.)
 
 ### Step 1: Build Istio component Images
 #### 1.1) Set below env variables:
@@ -245,8 +246,8 @@ Dockerfiles to Modify:
 ### 2. Kubernetes local cluster setup with Istio
 
 #### 2.1) Setup local kubernetes cluster
-* You must have Kubernetes 1.9 or newer cluster with RBAC (Role-Based Access Control) enabled. You should also have a local configured copy of kubectl. Download Kubernetes binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.10.md#downloads-for-v1100). At the time of creation of these build instructions Istio was verified using Minikube v0.26.1.
-* Start kubernetes cluster using `minikube start --bootstrapper kubeadm --vm-driver=none`
+* You must have Kubernetes 1.9 or newer cluster with RBAC (Role-Based Access Control) enabled. You should also have a local configured copy of kubectl. Download Kubernetes binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.9.md#v199). At the time of creation of these build instructions Istio was verified using Kubeadm v1.9.9.
+* Start kubernetes cluster using `kubeadm init --pod-network-cidr=10.244.0.0/16`
 
 #### 2.2) Istio integration with Kubernetes
   ```bash
