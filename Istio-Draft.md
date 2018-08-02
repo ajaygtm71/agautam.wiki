@@ -61,7 +61,6 @@ The instructions provided below specify the steps to build [Istio](https://githu
 	 fi
 	 echo "Downloading envoy debug artifact: ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_DEBUG_URL}"
 -    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_DEBUG_URL} | tar xz
-+#    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_DEBUG_URL} | tar xz
 	 cp usr/local/bin/envoy $ISTIO_ENVOY_DEBUG_PATH
 	 rm -rf usr
 	 popd
@@ -76,16 +75,11 @@ The instructions provided below specify the steps to build [Istio](https://githu
 	 fi
 	 echo "Downloading envoy release artifact: ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_RELEASE_URL}"
 -    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_RELEASE_URL} | tar xz
-+#    time ${DOWNLOAD_COMMAND} ${ISTIO_ENVOY_RELEASE_URL} | tar xz
 	 cp usr/local/bin/envoy $ISTIO_ENVOY_RELEASE_PATH
 	 rm -rf usr
 	 popd
 ```  
-  ```diff
-  - run "${JAVAC}" -classpath "${classpath}" -sourcepath "${sourcepath}" \
-  + run "${JAVAC}" -J-Xms1g -J-Xmx1g -classpath "${classpath}" -sourcepath "${sourcepath}" \
-  ```
-  
+
 #### 2.3)  Edit file `$GOPATH/src/istio.io/istio/bin/init_helm.sh` to refer to local Helm binary: 
 
   ```diff
@@ -96,9 +90,6 @@ The instructions provided below specify the steps to build [Istio](https://githu
 -        curl -Lo ${TD}/helm.tgz https://storage.googleapis.com/kubernetes-helm/helm-${HELM_VER}-${LOCAL_OS}-amd64.tar.gz && \
 -        tar xfz helm.tgz && \
 -        mv ${LOCAL_OS}-amd64/helm ${ISTIO_OUT}/helm && \
-+       # curl -Lo ${TD}/helm.tgz https://storage.googleapis.com/kubernetes-helm/helm-${HELM_VER}-${LOCAL_OS}-amd64.tar.gz && \
-+       # tar xfz helm.tgz && \
-+       # mv ${LOCAL_OS}-amd64/helm ${ISTIO_OUT}/helm && \
 +        cp <path-to-Helm-binary> ${ISTIO_OUT}/helm && \
 		 rm -rf ${TD}
  fi
