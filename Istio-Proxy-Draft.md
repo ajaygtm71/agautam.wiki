@@ -90,9 +90,15 @@ _**General Notes:**_
 
   _**Note:** While building Bazel, if build fails with an error `java.lang.OutOfMemoryError: Java heap space `, add below java options in `scripts/bootstrap/compile.sh`:_  
 
-  ```diff
-  - run "${JAVAC}" -classpath "${classpath}" -sourcepath "${sourcepath}" \
-  + run "${JAVAC}" -J-Xms1g -J-Xmx1g -classpath "${classpath}" -sourcepath "${sourcepath}" \
+  ```diff  
+  @@ -114,7 +114,7 @@
+       cat "$paramfile" >&2
+     fi
+
+  -  run "${JAVAC}" -classpath "${classpath}" -sourcepath "${sourcepath}" \
+  +  run "${JAVAC}" -J-Xms1g -J-Xmx1g -classpath "${classpath}" -sourcepath "${sourcepath}" \
+         -d "${output}/classes" -source "$JAVA_VERSION" -target "$JAVA_VERSION" \
+         -encoding UTF-8 "@${paramfile}"  
   ```  	
   
 #### 2.2) Download Envoy
@@ -203,7 +209,15 @@ _**General Notes:**_
 	
 #### 3.2) Build Istio Proxy
 
-By default proxy binary is built in DEBUG mode, to build in RELEASE mode, edit file `/<source_root>/proxy/Makefile` as:
+* In DEBUG mode
+```bash
+cd /<source_root>/proxy
+make build
+```
+
+* In RELEASE mode
+
+ Edit file `/<source_root>/proxy/Makefile` as:
 
   ```diff
 @@ -24,7 +24,7 @@
@@ -266,7 +280,7 @@ _**Note:** While building Istio Proxy, if build fails with an error `java.lang.O
   +       @bazel $(BAZEL_STARTUP_ARGS) --host_jvm_args="-Xms512m" --host_jvm_args="-Xmx2g"  build $(BAZEL_BUILD_ARGS) //...
   ```  	
 
-  _**Note:** Once the build completes, the binary file named `envoy` will be created at the following location: `/<source_root>/proxy/bazel-bin/src/envoy`._ 
+  _**Note:** Once the build completes, the binary file named `envoy` will be created at `/<source_root>/proxy/bazel-bin/src/envoy`._ 
 
 ## Step 4:  Execute Test Suite (Optional)
 
