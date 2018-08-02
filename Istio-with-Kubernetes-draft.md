@@ -29,6 +29,7 @@ export PATH=$PATH:$GOPATH/bin
   cd $GOPATH
   git clone https://github.com/prometheus/busybox $GOPATH/src/github.com/prometheus/busybox
   cd $GOPATH/src/github.com/prometheus/busybox
+  git checkout "dcd9ab1e7e561b290cb32ce444d21a8c90605300"
   ```
 
  * Modify `Makefile`
@@ -44,7 +45,7 @@ export PATH=$PATH:$GOPATH/bin
   SUFFIX     ?= -$(subst /,-,$(BRANCH))
   -VERSIONS   ?= uclibc glibc
   +VERSIONS   ?= glibc
-  all: deps build
+  all: build
   ```
 
  * Modify `glibc/Dockerfile`
@@ -52,7 +53,7 @@ export PATH=$PATH:$GOPATH/bin
   ```diff
   @@ -1,4 +1,4 @@
   -FROM debian:stretch
-  +FROM s390x/ubuntu:16.04
+  +FROM s390x/debian:stretch
   
    RUN \
        apt-get update && apt-get install -y --no-install-recommends \
@@ -69,7 +70,6 @@ export PATH=$PATH:$GOPATH/bin
 
  * Update dependencies and build image 
   ```
-  make deps
   make build
   ```
 
@@ -111,7 +111,7 @@ export PATH=$PATH:$GOPATH/bin
 		make \
 		tar \
 		wget \
-			golang-1.10 \
+		golang-1.10 \
 
 	 && mkdir -p $GOPATH/src/github.com/prometheus \
 	 && cd $GOPATH/src/github.com/prometheus \
@@ -124,7 +124,7 @@ export PATH=$PATH:$GOPATH/bin
 	 && cp -p documentation/examples/prometheus.yml /etc/prometheus/prometheus.yml \
 	 && chmod +x /etc/prometheus/prometheus.yml \
 	 && cp -Rf console_libraries /etc/prometheus/ \
-	 && cp -Rf consoles /etc/prometheus/
+	 && cp -Rf consoles /etc/prometheus/ \
 	 && rm -rf /go/src/github.com \
 	#Export port 9090
 	EXPOSE 9090
@@ -286,4 +286,4 @@ _**Note:** Perform below steps as `root` user_
 The demos of the simple usage of Istio with Kubernetes can be found at
 * [Istio Ingress Controller](https://istio.io/docs/tasks/traffic-management/ingress/)
 
-So far the Istio Ingress demo has been verified on s390x with Kubernetes v1.10.0 version when the porting was conducted. Also note that all images used in the demo should be s390x compatible. Images pulled directly from the Internet cannot be used for s390x, using them on Linux on Z will lead to errors.    
+So far the Istio Ingress demo has been verified on s390x with Kubernetes v1.9.9 version when the porting was conducted. Also note that all images used in the demo should be s390x compatible. Images pulled directly from the Internet cannot be used for s390x, using them on Linux on IBM Z will lead to errors.    
