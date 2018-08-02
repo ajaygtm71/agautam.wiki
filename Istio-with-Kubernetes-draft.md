@@ -87,7 +87,7 @@ export PATH=$PATH:$GOPATH/bin
   ```diff
   @@ -1,4 +1,4 @@
   -FROM        quay.io/prometheus/busybox:latest
-  +FROM        quay.io/prometheus/s390x/busybox:glibc-master
+  +FROM        quay.io/prometheus/s390x/busybox:glibc-HEAD
   MAINTAINER  The Prometheus Authors <prometheus-developers@googlegroups.com>
   ```
 
@@ -95,6 +95,7 @@ export PATH=$PATH:$GOPATH/bin
   ```bash
   make docker
   docker tag statsd-exporter:HEAD prom/statsd-exporter:v0.5.0
+  docker tag statsd-exporter:HEAD prom/statsd-exporter:latest
   ```
 #### 1.3) Build prometheus image
   * Create a Dockerfile with below contents:
