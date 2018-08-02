@@ -114,8 +114,8 @@ The instructions provided below specify the steps to build [Istio](https://githu
 ## Step 3: Run the test cases (optional)
 
 #### Prerequisites  
-
-  * You must have Kubernetes 1.9 or newer cluster with RBAC (Role-Based Access Control) enabled. You should also have a local configured copy of kubectl. Download Kubernetes binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.9.md#v199). At the time of creation of these build instructions Istio was verified using kubeadm v1.9.9.
+_**Note:** Perform below steps as `root` user_
+  * You must have Kubernetes 1.9 or newer cluster with RBAC (Role-Based Access Control) enabled. You should also have a local configured copy of kubectl. Download Kubernetes binary from [Kubernetes](https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG-1.9.md#server-binaries). At the time of creation of these build instructions Istio was verified using kubeadm v1.9.9.
   * Start kubernetes cluster using `kubeadm init --pod-network-cidr=10.244.0.0/16`
 
 #### 3.1) Run the test cases
