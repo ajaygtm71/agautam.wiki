@@ -49,9 +49,9 @@ _**General Notes:**_
 * SLES (12 SP3)  
 	```
 	sudo zypper install -y java-1_8_0-openjdk java-1_8_0-openjdk-devel wget git pkg-config zip unzip python libtool automake cmake zlib-devel gcc6 gcc6-c++ binutils-devel patch which
-	sudo ln -s /usr/bin/gcc-6 /usr/bin/gcc
-	sudo ln -s /usr/bin/g++-6 /usr/bin/g++
-	sudo ln -s /usr/bin/gcc /usr/bin/cc
+	sudo ln -sf /usr/bin/gcc-6 /usr/bin/gcc
+	sudo ln -sf /usr/bin/g++-6 /usr/bin/g++
+	sudo ln -sf /usr/bin/gcc /usr/bin/cc
 	```
 	* Install Go: Instructions for building Go can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go).		
 
@@ -65,9 +65,9 @@ _**General Notes:**_
 	sudo apt-get update
 	sudo apt-get install -y git openjdk-8-jdk pkg-config zip zlib1g-dev unzip python libtool automake cmake golang-1.9 curl wget build-essential rsync clang g++-6 libgtk2.0-0
 	sudo rm -rf /usr/bin/gcc /usr/bin/g++ /usr/bin/cc
-	sudo ln -s /usr/bin/gcc-6 /usr/bin/gcc
-	sudo ln -s /usr/bin/g++-6 /usr/bin/g++
-	sudo ln -s /usr/bin/gcc /usr/bin/cc		
+	sudo ln -sf /usr/bin/gcc-6 /usr/bin/gcc
+	sudo ln -sf /usr/bin/g++-6 /usr/bin/g++
+	sudo ln -sf /usr/bin/gcc /usr/bin/cc		
 	```
 ## Step 2: Build subdependencies
 #### 2.1)  Build Bazel version 0.14.1
@@ -186,22 +186,16 @@ _**General Notes:**_
 
 	 # When updating envoy sha manually please update the sha in istio.deps file also
 	-ENVOY_SHA = "6d3d5d72986c2131a40268467c3ddcc57ef7bbc7"
-	+#ENVOY_SHA = "6d3d5d72986c2131a40268467c3ddcc57ef7bbc7"
-	+
-	+#http_archive(
-	+#    name = "envoy",
-	+#    strip_prefix = "envoy-" + ENVOY_SHA,
-	+#    url = "https://github.com/envoyproxy/envoy/archive/" + ENVOY_SHA + ".zip",
-	+#)
 
 	-http_archive(
 	-    name = "envoy",
 	-    strip_prefix = "envoy-" + ENVOY_SHA,
-	-    url = "https://github.com/envoyproxy/envoy/archive/" + ENVOY_SHA + ".zip",
+    -    url = "https://github.com/envoyproxy/envoy/archive/" + ENVOY_SHA + ".zip",
+    -)
 	+local_repository(
 	+  name = "envoy",
 	+  path = "/<source_root>/envoy",
-	 )
+	+)
 
 	 load("@envoy//bazel:repositories.bzl", "envoy_dependencies")
 
@@ -228,9 +222,12 @@ cd /<source_root>/proxy
 make build
 ```
 
-_**Note:** Build will fail with protobuf related error. Edit files  `/home/test/.cache/bazel/_bazel_test/9117dbd5b48ef627a7c5d4e641cfcb72/external/com_google_protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and `/home/test/.cache/bazel/_bazel_test/9117dbd5b48ef627a7c5d4e641cfcb72/external/com_google_protobuf_cc/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and rerun the build_  
+_**Note:** Build will fail with protobuf related error. Edit files_
+* `$HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/com_google_protobuf/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h`
+* `$HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/com_google_protobuf_cc/src/google/protobuf/stubs/atomicops_internals_generic_gcc.h` and rerun the build.  
  
-  ```diff
+
+```diff
 @@ -146,6 +146,13 @@
    return __atomic_load_n(ptr, __ATOMIC_RELAXED);
  }    
@@ -249,12 +246,12 @@ _**Note:** Build will fail with protobuf related error. Edit files  `/home/test/
 	
 _**Note:** Build might fail with following error. Rerun the build without doing make clean._  
 ```bash
-DEBUG: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:20:5: Fetching external dependencies...
-DEBUG: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:26:5:
-DEBUG: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:27:5: Timed out; also encountered an error while attempting to retrieve output.
-DEBUG: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:28:5: External dep build exited with return code: 256.
-DEBUG: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:30:9:  External dependency build failed, check above log for errors and ensure all prerequisites at https://github.com/envoyproxy/envoy/blob/master/bazel/README.md#quick-start-bazel-build-for-developers are met.
-ERROR: /home/test/.cache/bazel/_bazel_test/c6bcd29c0eae8b7d416d5d709f130283/external/envoy/bazel/repositories.bzl:232:13: no such package '@envoy_deps//': External dep build failed and referenced by '//external:tcmalloc_and_profiler'.
+DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:20:5: Fetching external dependencies...
+DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:26:5:
+DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:27:5: Timed out; also encountered an error while attempting to retrieve output.
+DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:28:5: External dep build exited with return code: 256.
+DEBUG: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:30:9:  External dependency build failed, check above log for errors and ensure all prerequisites at https://github.com/envoyproxy/envoy/blob/master/bazel/README.md#quick-start-bazel-build-for-developers are met.
+ERROR: $HOME/.cache/bazel/_bazel_<user>/<build_cache_id>/external/envoy/bazel/repositories.bzl:232:13: no such package '@envoy_deps//': External dep build failed and referenced by '//external:tcmalloc_and_profiler'.
 ERROR: Analysis of target '//src/envoy/auth:envoy' failed; build aborted: Loading failed.
 INFO: Elapsed time: 697.338s
 Makefile:25: recipe for target 'build' failed
@@ -276,15 +273,15 @@ _**Note:** While building Istio Proxy, if build fails with an error `java.lang.O
 * Edit file `/<source_root>/proxy/Makefile` to run only ipv4 test cases as ipv6 ones are not supported:
 
    ```diff 	
-	@@ -34,7 +34,7 @@ clean:
-			@bazel clean
+   @@ -34,7 +34,7 @@ clean:
+           @bazel clean
 
-	test:
-	-       @bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //...
-	+       @bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //... --test_env=ENVOY_IP_TEST_VERSIONS=v4only
+    test:
+   -       bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //...
+   +       bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //... --test_env=ENVOY_IP_TEST_VERSIONS=v4only
 
-	test_envoy:
-			@bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) //src/envoy/mixer/...
+    test_asan:
+           CC=clang-5.0 CXX=clang++-5.0 bazel $(BAZEL_STARTUP_ARGS) test $(BAZEL_TEST_ARGS) --config=clang-asan //...
    ```
 
 * Run the test suite
