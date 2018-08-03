@@ -208,6 +208,7 @@ _**General Notes:**_
     ```
 	
 #### 3.2) Build Istio Proxy
+Proxy binaries should be built in both `debug` and `release` mode. Once the build completes, the binary file named `envoy` will be created at `/<source_root>/proxy/bazel-bin/src/envoy`. Take backup of the debug binary before proceeding with release mode.
 
 * In DEBUG mode
 ```bash
@@ -279,8 +280,6 @@ _**Note:** While building Istio Proxy, if build fails with an error `java.lang.O
   -       @bazel $(BAZEL_STARTUP_ARGS) build $(BAZEL_BUILD_ARGS) //...
   +       @bazel $(BAZEL_STARTUP_ARGS) --host_jvm_args="-Xms512m" --host_jvm_args="-Xmx2g"  build $(BAZEL_BUILD_ARGS) //...
   ```  	
-
-  _**Note:** Once the build completes, the binary file named `envoy` will be created at `/<source_root>/proxy/bazel-bin/src/envoy`._ 
 
 ## Step 4:  Execute Test Suite (Optional)
 
