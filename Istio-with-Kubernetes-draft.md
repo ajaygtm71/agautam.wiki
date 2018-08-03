@@ -68,7 +68,7 @@ export PATH=$PATH:$GOPATH/bin
    COPY --from=0 /rootfs /
   ```
 
- * Update dependencies and build image 
+ * Build image 
   ```
   make build
   ```
@@ -98,7 +98,11 @@ export PATH=$PATH:$GOPATH/bin
   docker tag statsd-exporter:HEAD prom/statsd-exporter:latest
   ```
 #### 1.3) Build prometheus image
-  * Create a Dockerfile with below contents:
+
+  ```bash
+  cd $GOPATH
+  ```
+  * Create `Dockerfile.prometheus` with below contents:
 	 
 	```shell
 	FROM s390x/ubuntu:16.04
@@ -139,10 +143,14 @@ export PATH=$PATH:$GOPATH/bin
 	 
 	```
 	 Create docker image:
-	 `docker build -t prom/prometheus:latest .`
+	 `docker build -t prom/prometheus:latest -f Dockerfile.prometheus .`
 	 
 #### 1.4) Build Grafana image
-  * Create a Dockerfile with below contents:
+
+  ```bash
+  cd $GOPATH
+  ```
+  * Create `Dockerfile.grafana` with below contents:
 
 	```shell		
 		FROM s390x/ubuntu:16.04
@@ -158,36 +166,22 @@ export PATH=$PATH:$GOPATH/bin
 			wget \
 			unzip \
 			golang-1.10 \
-			
-		# Install Nodejs
 		 && cd / && wget http://nodejs.org/dist/v8.11.3/node-v8.11.3-linux-s390x.tar.xz \
 		 && chmod ugo+r node-v8.11.3-linux-s390x.tar.xz \
 		 && tar -C /usr/local -xf node-v8.11.3-linux-s390x.tar.xz \
 		 && export PATH=$PATH:/usr/local/node-v8.11.3-linux-s390x/bin \
-		 
-		# Get the Grafana Soure code and build Grafana backend
 		 && cd / && git clone https://github.com/grafana/grafana.git $GOPATH/src/github.com/grafana/grafana \
 		 && cd $GOPATH/src/github.com/grafana/grafana && git checkout v5.2.0 \
 		 && make deps-go \
 		 && make build-go \
-		 
-		# Install yarn
 		 && cd / && wget https://github.com/yarnpkg/yarn/releases/download/v1.3.2/yarn-v1.3.2.tar.gz \
 		 && tar -C /opt/ -xzf yarn-v1.3.2.tar.gz \
 		 && rm -rf /yarn-v1.3.2.tar.gz \
-		 
-		# Install grunt
 		 && cd $GOPATH/src/github.com/grafana/grafana \
 		 && npm install grunt \
-		 
-		# Build frontend
 		 && make deps-js \
 		 && make build-js \
-		 
-		# Copy it to /usr/share
 		 && cp -Rf $GOPATH/src/github.com/grafana/grafana /usr/share/ \
-		 
-		# Clean up cache data and remove dependencies that are not required
 		 && apt-get remove -y \
 			build-essential \
 			gcc \
@@ -199,14 +193,13 @@ export PATH=$PATH:$GOPATH/bin
 			unzip \
 		 && apt autoremove -y \
 		 && apt-get clean && rm -rf /var/lib/apt/lists/*  $GOPATH/src/github.com  /node-v8.11.3-linux-s390x
-
 		VOLUME ["/usr/share/grafana/conf","/usr/share/grafana/data"]
 		EXPOSE 3000
 		WORKDIR "/usr/share/grafana/"
 		ENTRYPOINT grafana-server start
 	```
 	  Create docker image:
-	 `docker build -t grafana/grafana:5.0.4 .`
+	 `docker build -t grafana/grafana:5.0.4 -f Dockerfile.grafana .`
 	 
 #### 1.5) Build Hyperkube image 
   ```shell
@@ -215,7 +208,7 @@ export PATH=$PATH:$GOPATH/bin
   ```
 #### 1.6) Modify Dockerfiles to use s390x base image:
   ```bash
-  cd $GOPATH:src/istio.io/istio
+  cd $GOPATH/src/istio.io/istio
   ```
 Dockerfiles to Modify:
   ```bash
@@ -241,7 +234,7 @@ Dockerfiles to Modify:
 #### 1.8) Build remaining images
  
   ```
-  cd $GOPATH:src/istio.io/istio/ 
+  cd $GOPATH/src/istio.io/istio/ 
   make docker
   ```
 ### 2. Kubernetes local cluster setup with Istio
