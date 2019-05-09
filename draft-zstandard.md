@@ -14,8 +14,6 @@ _**General Notes:**_
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
 
 ## Step 1: Install dependencies
-   
-     export SOURCE_ROOT=/<source_root>/
 
 * Ubuntu (16.04, 18.04)
 
@@ -35,6 +33,7 @@ _**General Notes:**_
 #### 2.1) Get the source code
  
    ```
+    export SOURCE_ROOT=/<source_root>/
     cd $SOURCE_ROOT
     git clone https://github.com/facebook/zstd.git
 	cd zstd && git checkout v1.4.0
