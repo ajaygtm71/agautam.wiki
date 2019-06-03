@@ -22,11 +22,14 @@ _**General Notes:**_
     sudo apt-get -y install vim git locales cmake make build-essential libssl-dev libboost-all-dev bison flex libmysqlclient-dev libpq-dev libyajl-dev libedit-dev monitoring-plugins php-intl php-imagick mysql-server mysql-client libapache2-mod-php apache2 php-fpm mailutils php-gd php-pgsql php-xml php-curl php-mysql php-ldap php-mockery phpunit php
     ```
 
-* RHEL (7.5, 7.6)
+* RHEL (7.4, 7.5, 7.6)
     ```bash
 	sudo yum -y install git cmake make gcc-c++ flex bison openssl-devel boost-devel systemd-devel mysql-devel postgresql-devel libedit-devel libstdc++-devel pkgconfig mailx libxml2 automake make autoconf m4 libtool gettext mariadb-server mariadb vim httpd wget tar libxml2-devel libcurl-devel libicu-devel openldap-devel zip unzip gd libpng-devel httpd-devel libjpeg-devel ImageMagick-devel
     ```
-
+* SLES (12.4)
+    ```bash
+       sudo zypper  install -y git cmake make gcc-c++ flex bison openssl-devel boost-devel systemd-devel mysql-devel postgresql-devel libedit-devel libstdc++-devel pkgconfig mailx libxml2 automake make autoconf m4 libtool gettext mariadb-server mariadb vim httpd wget tar libxml2-devel libcurl-devel libicu-devel zip unzip gd libpng-devel libjpeg-devel ImageMagick-devel mysql mysql-client which apache2-devel
+    ```
 * Install Nagios Plugins
     ```bash
     cd $SOURCE_ROOT/
@@ -39,7 +42,7 @@ _**General Notes:**_
     sudo make install
     ```
 	
-* Install PHP (RHEL only)
+* Install PHP (RHEL/SLES only)
     ```bash
     cd $SOURCE_ROOT/
     wget http://www.php.net/distributions/php-7.0.23.tar.gz
@@ -76,16 +79,15 @@ _**General Notes:**_
    make -C release
    sudo make install -C release
    ```
-### 3. Testing (Optional)
+### 3. Test icinga2 (Optional)
    ```bash
    cd $SOURCE_ROOT/icinga2
    make test -C release
    ```
 
 ### 4. Setting up Icinga Web 2
-#### 4.1 Start MySQL service  
-
-   _**Note:**_ For reference, click [here](http://dev.mysql.com/doc/refman/5.7/en/postinstallation.html) 
+#### 4.1 Start MySQL/MariaDb service  
+   _**Note:**_ For reference, click [here](http://dev.mysql.com/doc/refman/5.7/en/postinstallation.html), [here](https://mariadb.com/kb/en/library/starting-and-stopping-mariadb/)
 
 #### 4.2 Configuring DB IDO MySQL
    ```bash
@@ -94,7 +96,7 @@ _**General Notes:**_
    GRANT SELECT, INSERT, UPDATE, DELETE, DROP, CREATE VIEW, INDEX, EXECUTE ON icinga.* TO 'icinga'@'localhost' IDENTIFIED BY 'icinga';
    quit
    ``` 
-After creating the database you can import the Icinga 2 IDO schema using the following command. Enter the root password into the prompt when asked.
+After creating the database, import the Icinga 2 IDO schema using the following command. Enter the root password into the prompt when asked.
    ```bash
    sudo mysql -u root -p icinga < /usr/local/share/icinga2-ido-mysql/schema/mysql.sql
    ``` 
@@ -102,15 +104,10 @@ After creating the database you can import the Icinga 2 IDO schema using the fol
 #### 4.3 Enabling the IDO MySQL module
 The package provides a new configuration file that is installed in `/usr/local/etc/icinga2/features-available/ido-mysql.conf`. You can update the database credentials in this file.
 
-   * Ubuntu (16.04, 18.04)
    ```bash 
    sudo icinga2 feature enable ido-mysql
    ``` 
-
-   * RHEL (7.5, 7.6)
-   ```bash 
-   sudo env PATH=$PATH icinga2 feature enable ido-mysql
-   ``` 
+_**Note:**_ use of `sudo env PATH=$PATH` may be required.
 
 ### 5. Webserver
 #### 5.1 Enable PHP support by modifying Apache configuration file
