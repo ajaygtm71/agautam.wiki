@@ -26,8 +26,8 @@ _**General Notes:**_
     ```bash
 	sudo yum -y install git cmake make gcc-c++ flex bison openssl-devel boost-devel systemd-devel mysql-devel postgresql-devel libedit-devel libstdc++-devel pkgconfig mailx libxml2 automake make autoconf m4 libtool gettext mariadb-server mariadb vim httpd wget tar libxml2-devel libcurl-devel libicu-devel openldap-devel zip unzip gd libpng-devel httpd-devel libjpeg-devel ImageMagick-devel
     ```
-	
-    * Install Nagios Plugins
+
+* Install Nagios Plugins
     ```bash
     cd $SOURCE_ROOT/
     git clone https://github.com/nagios-plugins/nagios-plugins.git
@@ -39,7 +39,7 @@ _**General Notes:**_
     sudo make install
     ```
 	
-    * Install PHP
+* Install PHP (RHEL only)
     ```bash
     cd $SOURCE_ROOT/
     wget http://www.php.net/distributions/php-7.0.23.tar.gz
@@ -52,7 +52,7 @@ _**General Notes:**_
     export PATH=/usr/local/bin/:$PATH
     ```
 
-    * Install imagick
+* Install imagick (RHEL only)
     ```bash
     cd $SOURCE_ROOT/
     wget http://pecl.php.net/get/imagick-3.4.3.tgz
@@ -216,16 +216,6 @@ The package provides a new configuration file that is installed in `/usr/local/e
      ; http://php.net/date.default-latitude
      ;date.default_latitude = 31.7667
      ```
-
-#### 5.3 Start httpd server
- * Ubuntu (16.04, 18.04)
-  ```bash
-  sudo service apache2 start
-  ```
- * RHEL (7.5, 7.6)
-  ```bash
-  sudo /usr/sbin/httpd -D BACKGROUND
-  ```
 
 ### 6. Setting Up Icinga 2 REST API
 You can run the CLI command icinga2 api setup to enable the api feature and set up certificates as well as a new API user `root` with an auto-generated password in the `/usr/local/etc/icinga2/conf.d/api-users.conf` configuration file:
