@@ -8,8 +8,8 @@ The instructions provided below specify the steps to build [icinga2](https://git
 _**General Notes:**_ 	 
 * _When following the steps below please use a standard permission user unless otherwise specified._
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
-* For some commands `sudo env PATH=$PATH` maybe required on RHEL/SLES if it fails saying command not found.
-* Replace user `www-data` with `apache` in RHEL and `wwwrun` in SLES wherever required below. 
+* _For some commands `sudo env PATH=$PATH` maybe required on RHEL/SLES if it fails saying command not found._
+* _Replace user `www-data` with `apache` in RHEL and `wwwrun` in SLES wherever required below._
 
 ### 1. Install the dependencies
   ```bash
