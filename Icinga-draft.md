@@ -45,7 +45,7 @@ _**General Notes:**_
     ```	
 * SLES (12.4)
     ```bash
-    sudo zypper  install -y git cmake make gcc-c++ flex bison openssl-devel boost-devel systemd-devel mysql-devel postgresql-devel libedit-devel libstdc++-devel pkgconfig mailx libxml2 automake make autoconf m4 libtool gettext mariadb-server mariadb vim httpd wget tar libxml2-devel libcurl-devel libicu-devel zip unzip gd libpng-devel libjpeg-devel ImageMagick-devel mysql mysql-client which apache2-devel php7-mysql php7-devel php7-mbstring php7-openssl  apache2-mod_php7 php7-curl php7-gettext php7-intl php7-ctype
+    sudo zypper  install -y git cmake make gcc-c++ flex bison openssl-devel boost-devel systemd-devel mysql-devel postgresql-devel libedit-devel libstdc++-devel pkgconfig mailx libxml2 automake make autoconf m4 libtool gettext mariadb-server mariadb vim httpd wget tar libxml2-devel libcurl-devel libicu-devel zip unzip gd libpng-devel libjpeg-devel ImageMagick-devel mysql mysql-client which apache2-devel php7-mysql php7-devel php7-mbstring php7-openssl  apache2-mod_php7 php7-curl php7-gettext php7-intl php7-ctype glibc-locale glibc-i18ndata
     ```
 * Ubuntu (16.04, 18.04)
     ```bash
