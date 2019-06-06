@@ -12,38 +12,38 @@ _**General Notes:**_
 * _Replace user `www-data` with `apache` in RHEL and `wwwrun` in SLES wherever required below._
 
 ### 1. Install the dependencies
-  ```bash
-  export SOURCE_ROOT=/<source_root>/
-  ```  
+   ```bash
+   export SOURCE_ROOT=/<source_root>/
+   ```  
 * RHEL (7.4, 7.5, 7.6)
     ```bash
 	sudo yum -y install git cmake make gcc-c++ flex bison openssl-devel boost-devel systemd-devel mysql-devel postgresql-devel libedit-devel libstdc++-devel pkgconfig mailx libxml2 automake make autoconf m4 libtool gettext mariadb-server mariadb vim httpd wget tar libxml2-devel libcurl-devel libicu-devel openldap-devel zip unzip gd libpng-devel httpd-devel libjpeg-devel ImageMagick-devel
     ```  
     * Install Nagios Plugins
-    ```bash
-    cd $SOURCE_ROOT/
-    git clone https://github.com/nagios-plugins/nagios-plugins.git
-    cd nagios-plugins/
-    git checkout release-2.2.1
-    ./tools/setup
-    ./configure
-    make 
-    sudo make install
-    ```
+       ```bash
+       cd $SOURCE_ROOT/
+       git clone https://github.com/nagios-plugins/nagios-plugins.git
+       cd nagios-plugins/
+       git checkout release-2.2.1
+       ./tools/setup
+       ./configure
+       make 
+      sudo make install
+       ```
 	
     * Install PHP
-    ```bash
-    cd $SOURCE_ROOT/
-    wget http://www.php.net/distributions/php-7.0.23.tar.gz
-    tar xvzf php-7.0.23.tar.gz
-    cd php-7.0.23
-    ./configure --with-apxs2=/usr/bin/apxs --without-pcre-jit --with-openssl --enable-soap --enable-phar --with-libxml-dir=/usr/lib64 --with-mysqli --with-jpeg-dir=/usr/include/jpeglib.h --with-png-dir --with-pdo_mysql --with-pdo_pgsql --with-curl --enable-mbstring --enable-intl --enable-zip  --enable-bcmath --with-gettext --with-ldap --with-libdir=lib64 --with-openssl --with-gd --with-config-file-path=/usr/local/php
-    make
-    sudo make install
-    sudo cp $SOURCE_ROOT/php-7.0.23/php.ini-development /usr/local/php/php.ini
-    export PATH=/usr/local/bin/:$PATH
-    ```	
-* SLES (12.4)
+       ```bash
+       cd $SOURCE_ROOT/
+       wget http://www.php.net/distributions/php-7.0.23.tar.gz
+       tar xvzf php-7.0.23.tar.gz
+       cd php-7.0.23
+       ./configure --with-apxs2=/usr/bin/apxs --without-pcre-jit --with-openssl --enable-soap --enable-phar --with-libxml-dir=/usr/lib64 --with-mysqli --with-jpeg-dir=/usr/include/jpeglib.h --with-png-dir --with-pdo_mysql --with-pdo_pgsql --with-curl --enable-mbstring --enable-intl --enable-zip  --enable-bcmath --with-gettext --with-ldap --with-libdir=lib64 --with-openssl --with-gd --with-config-file-path=/usr/local/php
+       make
+       sudo make install
+       sudo cp $SOURCE_ROOT/php-7.0.23/php.ini-development /usr/local/php/php.ini
+       export PATH=/usr/local/bin/:$PATH
+       ```	
+* SLES (12.4, 15)
     ```bash
     sudo zypper  install -y git cmake make gcc-c++ flex bison openssl-devel boost-devel systemd-devel mysql-devel postgresql-devel libedit-devel libstdc++-devel pkgconfig mailx libxml2 automake make autoconf m4 libtool gettext mariadb-server mariadb vim httpd wget tar libxml2-devel libcurl-devel libicu-devel zip unzip gd libpng-devel libjpeg-devel ImageMagick-devel mysql mysql-client which apache2-devel php7-mysql php7-devel php7-mbstring php7-openssl  apache2-mod_php7 php7-curl php7-gettext php7-intl php7-ctype glibc-locale glibc-i18ndata
     ```
@@ -85,7 +85,7 @@ _**General Notes:**_
    make test -C release
    ```
 
-### 4. Apache Webserver configuration
+### 4. Apache Http Server configuration
   * RHEL (7.4, 7.5, 7.6)
      * Edit `/etc/httpd/conf/httpd.conf`
      ```diff
@@ -252,7 +252,7 @@ _**General Notes:**_
      ;date.default_latitude = 31.7667
 	 ```
 
-### 5. Setting Up Icinga 2 REST API
+### 5. Setting Up Icinga2 REST API
 You can run the CLI command icinga2 api setup to enable the api feature and set up certificates as well as a new API user `root` with an auto-generated password in the `/usr/local/etc/icinga2/conf.d/api-users.conf` configuration file:
    ```bash 
    sudo groupadd icinga
@@ -265,12 +265,12 @@ You can run the CLI command icinga2 api setup to enable the api feature and set 
    ``` 
 _**Note:**_ Replace `www-data` with `apache` in RHEL and `wwwrun` in SLES. 
 
-### 6. Run Icinga 2
+### 6. Run Icinga2
    ```bash 
     nohup sudo icinga2 daemon & 
    ``` 
 
-### 7. Installing Icinga Web 2
+### 7. Installing Icinga Web2
 #### 7.1 Getting the Source
    ```bash
    cd $SOURCE_ROOT/
@@ -279,7 +279,7 @@ _**Note:**_ Replace `www-data` with `apache` in RHEL and `wwwrun` in SLES.
    git checkout v2.6.3
    ```
 
-#### 7.2 Generate apache configuration
+#### 7.2 Generate icingaweb2.conf
 
  * RHEL (7.4, 7.5, 7.6)
    ```bash
@@ -315,7 +315,7 @@ _**Note:**_ Replace `www-data` with `apache` in RHEL and `wwwrun` in SLES.
 #### 7.3 Database Setup
 #### Start MySQL service  
 
-   _**Note:**_ For reference, click [here](http://dev.mysql.com/doc/refman/5.7/en/postinstallation.html) or [here](https://mariadb.com/kb/en/library/starting-and-stopping-mariadb/)
+   _**Note:**_ For reference, click [here](http://dev.mysql.com/doc/refman/5.7/en/postinstallation.html)
 
    ```bash
    mysql -u root -p
@@ -325,14 +325,14 @@ _**Note:**_ Replace `www-data` with `apache` in RHEL and `wwwrun` in SLES.
    GRANT SELECT, INSERT, UPDATE, DELETE, DROP, CREATE VIEW, INDEX, EXECUTE ON icinga.* TO 'icinga'@'localhost' IDENTIFIED BY 'icinga';
    quit
    ``` 
-   Import the Icinga 2 IDO schema Enable the IDO MySQL module
+   Import the Icinga2 IDO schema Enable the IDO MySQL module
    
    ```bash
    sudo mysql -u root -p icinga < /usr/local/share/icinga2-ido-mysql/schema/mysql.sql
    sudo env PATH=$PATH icinga2 feature enable ido-mysql
    ```
    
-#### 7.4 Preparing Icinga Web 2 Setup
+#### 7.4 Preparing Icinga Web2 Setup
    ```bash
    sudo addgroup --system icingaweb2
    sudo usermod -a -G icingaweb2 www-data
@@ -344,7 +344,7 @@ _**Note:**_ Replace `www-data` with `apache` in RHEL and `wwwrun` in SLES.
 _**Note:**_ Replace `www-data` with `apache` in RHEL and `wwwrun` in SLES.
 
 #### 7.5 Access Web UI
-Finally visit Icinga Web 2 in your browser to access the setup wizard and complete the installation: 
+Finally visit Icinga Web2 in your browser to access the setup wizard and complete the installation: 
    ```bash
    http://<HOST_IP>:80/icingaweb2/setup
    ```
