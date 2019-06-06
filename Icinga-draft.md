@@ -1,6 +1,6 @@
 # Building icinga2
 
-The instructions provided below specify the steps to build [icinga2](https://github.com/Icinga/icinga2) version 2.10.5 on Linux on IBM Z for following distributions:
+The instructions provided below specify the steps to build [icinga2](https://github.com/Icinga/icinga2) v2.10.5 on Linux on IBM Z for following distributions:
 * RHEL (7.4, 7.5, 7.6)
 * SLES (12.4, 15)
 * Ubuntu (16.04, 18.04)
@@ -355,7 +355,7 @@ Finally visit Icinga Web 2 in your browser to access the setup wizard and comple
    cd $SOURCE_ROOT/icingaweb2
    sudo locale-gen en_US.UTF-8 de_DE.UTF-8 fr_FR.UTF-8 (For Ubuntu)
    test/setup_vendor.sh
-   php vendor/phpunit.phar -c modules/test/phpunit.xml --verbose
+   php vendor/phpunit.phar -c modules/test/phpunit.xml
    ```   
 
 ### References:
