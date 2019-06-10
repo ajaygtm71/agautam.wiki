@@ -88,27 +88,27 @@ _**General Notes:**_
 ### 4. Apache Http Server configuration
   * RHEL (7.4, 7.5, 7.6)
      * Edit `/etc/httpd/conf/httpd.conf`
-     ```diff
-     @@ -149,7 +149,7 @@
-          # It can be "All", "None", or any combination of the keywords:
-          #   Options FileInfo AuthConfig Limit
-          #
-     -    AllowOverride None
-     +    AllowOverride All
-
-          #
-          # Controls who can get stuff from this server.
-     @@ -352,3 +352,9 @@
-      #
-      # Load config files in the "/etc/httpd/conf.d" directory, if any.
-      IncludeOptional conf.d/*.conf
-     +ServerName localhost
-     +AddType application/x-httpd-php .php
-     +<Directory />
-     +DirectoryIndex index.php index.html
-     +</Directory>
-     +LoadModule php7_module        /usr/lib64/httpd/modules/libphp7.so
-     ```
+       ```diff
+       @@ -149,7 +149,7 @@
+            # It can be "All", "None", or any combination of the keywords:
+            #   Options FileInfo AuthConfig Limit
+            #
+       -    AllowOverride None
+       +    AllowOverride All
+  
+            #
+            # Controls who can get stuff from this server.
+       @@ -352,3 +352,9 @@
+        #
+        # Load config files in the "/etc/httpd/conf.d" directory, if any.
+       IncludeOptional conf.d/*.conf
+       +ServerName localhost
+       +AddType application/x-httpd-php .php
+       +<Directory />
+       +DirectoryIndex index.php index.html
+       +</Directory>
+       +LoadModule php7_module        /usr/lib64/httpd/modules/libphp7.so
+       ```
   * SLES (12.4, 15)
      * Edit `/etc/apache2/httpd.conf`
 
